@@ -1,1 +1,743 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ヒアリング 自主練習｜ViVi不動産</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --navy:#1B2D52; --navy-2:#2B4170; --orange:#E9822A; --gold:#F4B740;
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#1A2233; --sub:#55607A; --line:#D6DCE7;
+  --shallow-bg:#EEF1F6; --deep-bg:#FFF3E6; --ok:#1E8A4C; --ok-bg:#E3F4EA; --ng:#C23B2E; --ng-bg:#FBE7E4; --mid:#A86A00; --mid-bg:#FFF4D6;
+  --on-navy:#FFFFFF;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --navy:#22365F; --navy-2:#304A7E; --orange:#F0954A; --gold:#F6C45E;
+    --bg:#121826; --surface:#1B2336; --ink:#E8ECF4; --sub:#A3AEC6; --line:#33405C;
+    --shallow-bg:#232D44; --deep-bg:#3A2A1A; --ok:#5FD08F; --ok-bg:#16392A; --ng:#FF8A7D; --ng-bg:#43201C; --mid:#F2C15A; --mid-bg:#3B3114;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --navy:#22365F; --navy-2:#304A7E; --orange:#F0954A; --gold:#F6C45E;
+  --bg:#121826; --surface:#1B2336; --ink:#E8ECF4; --sub:#A3AEC6; --line:#33405C;
+  --shallow-bg:#232D44; --deep-bg:#3A2A1A; --ok:#5FD08F; --ok-bg:#16392A; --ng:#FF8A7D; --ng-bg:#43201C; --mid:#F2C15A; --mid-bg:#3B3114;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 150px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"M PLUS 1p","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:19px;line-height:1.75}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--navy)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ヘッダー */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--navy);color:var(--on-navy)}
+.top-in{max-width:980px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:22px;letter-spacing:.02em;margin-right:auto}
+.brand small{display:block;font-weight:400;font-size:14px;opacity:.8}
+.timer{display:flex;align-items:center;gap:10px}
+.timer .phase{font-size:15px;background:rgba(255,255,255,.14);padding:2px 10px;border-radius:20px}
+.timer .clock{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
+.timer .clock.fb{color:var(--gold)}
+.timer button{border:0;border-radius:10px;padding:6px 14px;font-weight:700;font-size:16px}
+.t-start{background:var(--orange);color:#fff}
+.t-reset{background:rgba(255,255,255,.18);color:#fff}
+
+/* パターン選択 */
+.wrap{max-width:980px;margin:0 auto;padding:18px}
+.picker-label{font-size:15px;color:var(--sub);margin:0 0 6px}
+.picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.pbtn{text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 14px;line-height:1.45}
+.pbtn b{display:block;font-size:20px;color:var(--navy-2)}
+.pbtn span{font-size:15px;color:var(--sub)}
+.pbtn[aria-pressed="true"]{border-color:var(--orange);box-shadow:inset 0 0 0 2px var(--orange)}
+:root[data-theme="dark"] .pbtn b{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pbtn b{color:var(--gold)}}
+
+/* タブ */
+.tabs{display:flex;gap:6px;margin:18px 0 0;border-bottom:3px solid var(--navy);overflow-x:auto}
+.tab{border:0;background:transparent;color:var(--sub);padding:12px 18px;font-weight:700;font-size:18px;border-radius:12px 12px 0 0;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--navy);color:#fff}
+.panel{display:none;padding:22px 0 60px}
+.panel.on{display:block}
+
+h2{font-size:26px;margin:0 0 6px;color:var(--ink)}
+h3{font-size:21px;margin:28px 0 10px;padding-left:12px;border-left:6px solid var(--orange)}
+.lead{color:var(--sub);margin:0 0 16px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+
+/* 営業に見せる画面 */
+.sales-sheet{background:var(--surface);border:2px solid var(--navy-2);border-radius:18px;padding:26px 28px}
+.sales-sheet .who{font-size:28px;font-weight:800;margin:0 0 4px}
+.sales-sheet .src{color:var(--sub);margin:0 0 18px}
+.sales-row{display:grid;grid-template-columns:8em 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:22px}
+.sales-row dt{color:var(--sub);font-size:18px;padding-top:3px}
+.sales-row dd{margin:0;font-weight:700}
+.sales-row dd.money{color:var(--orange);font-size:28px}
+.sales-note{margin-top:18px;font-size:17px;color:var(--sub)}
+
+/* 上司カード */
+.warn{background:var(--ng-bg);color:var(--ng);border-radius:12px;padding:10px 16px;font-weight:700;margin-bottom:16px}
+.role{background:var(--navy);color:#fff;border-radius:16px;padding:18px 22px}
+.role .r1{font-size:22px;font-weight:800}
+.role .r2{margin-top:6px;font-size:18px;opacity:.95}
+.rules{margin:0;padding-left:1.3em}
+.rules li{margin:4px 0}
+.base-table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:14px;overflow:hidden}
+.base-table th,.base-table td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.base-table th{width:11em;color:var(--sub);font-weight:700;font-size:17px;background:var(--shallow-bg)}
+.tag-honne{display:inline-block;background:var(--orange);color:#fff;font-size:14px;border-radius:6px;padding:0 8px;margin-left:6px;font-weight:700;vertical-align:2px}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+
+.honne{background:var(--surface);border:2px solid var(--orange);border-radius:18px;padding:20px 22px;margin:0 0 18px}
+.honne .ht{font-size:22px;font-weight:800;margin:0 0 4px}
+.honne .why{color:var(--sub);margin:0 0 12px}
+.trig{margin:0 0 14px}
+.trig-label{font-weight:700;font-size:16px;color:var(--navy-2)}
+:root[data-theme="dark"] .trig-label{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .trig-label{color:var(--gold)}}
+.trig ul{margin:4px 0 0;padding-left:1.3em}
+.ladder{display:grid;gap:0}
+.step{border-radius:12px;padding:12px 16px}
+.step .sl{font-size:15px;font-weight:700}
+.step.s1{background:var(--shallow-bg)}
+.step.s1 .sl{color:var(--sub)}
+.step.s2{background:var(--deep-bg);border-left:6px solid var(--orange)}
+.step.s2 .sl{color:var(--orange)}
+.step .say{font-size:20px}
+.arrow{text-align:center;color:var(--orange);font-weight:800;font-size:15px;padding:4px 0}
+.note{margin-top:10px;font-size:16px;color:var(--sub)}
+
+/* 採点 */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label.f{display:block;font-size:16px;color:var(--sub);font-weight:700}
+select,input[type=text],input[type=date],textarea{width:100%;font:inherit;font-size:19px;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.check-list{display:grid;grid-template-columns:1fr;gap:8px}
+.chk{display:flex;align-items:flex-start;gap:12px;text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:18px;width:100%}
+.chk .txt{display:block}
+.chk .lbl{display:block;font-weight:800;font-size:17px;color:var(--sub)}
+.chk .ans{display:block;font-size:20px;line-height:1.6}
+.hscore .mini{margin:0 0 10px;font-size:17px}
+.chk .mk{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800}
+.chk[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-bg)}
+.chk[aria-pressed="true"] .mk{background:var(--ok);border-color:var(--ok);color:#fff}
+.hscore{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.hscore .hn{font-weight:800;font-size:19px;margin-bottom:8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 150px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 10px;font-size:17px;font-weight:700}
+.seg button.on.v2{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg button.on.v1{background:var(--mid);border-color:var(--mid);color:#fff}
+.seg button.on.v0{background:var(--ng);border-color:var(--ng);color:#fff}
+
+.result{border-radius:18px;padding:20px 24px;margin:24px 0 8px;display:grid;grid-template-columns:auto 1fr;gap:6px 24px;align-items:center}
+.result.pass{background:var(--ok-bg);border:3px solid var(--ok)}
+.result.fail{background:var(--ng-bg);border:3px solid var(--ng)}
+.result .verdict{font-size:40px;font-weight:800;grid-row:span 2}
+.result.pass .verdict{color:var(--ok)}
+.result.fail .verdict{color:var(--ng)}
+.result .grade{font-size:22px;font-weight:800}
+.result .grade em{font-style:normal;font-size:34px;color:var(--orange)}
+.result .detail{font-size:17px;color:var(--ink)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:12px;padding:12px 20px;font-weight:800;font-size:18px}
+.btn.main{background:var(--orange);color:#fff}
+.btn.sub{background:var(--shallow-bg);color:var(--ink);border:2px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+.criteria{font-size:17px}
+.criteria td,.criteria th{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left}
+.criteria th{color:var(--sub);white-space:nowrap}
+
+/* 使い方 */
+.howto ol{padding-left:1.4em}
+.howto li{margin:8px 0}
+.why-txt{display:block;color:var(--sub);font-size:17px}
+
+@media (max-width:640px){
+  body{font-size:18px}
+  .sales-row{grid-template-columns:1fr;gap:0}
+  .base-table th{width:8em}
+  .timer .clock{font-size:28px}
+  .result{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:6px}
+.role-tag{display:inline-block;background:var(--orange);color:#fff;border-radius:8px;padding:0 10px;font-size:15px;font-weight:800;margin-right:6px}
+.top{background:var(--navy-2)}
+body::before{background:var(--navy-2)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">ヒアリング 自主練習<small>営業同士で、お客様役を交代しながら練習</small></div>
+    <div class="timer" aria-live="polite">
+      <span class="phase" id="tPhase">ヒアリング 10分</span>
+      <span class="clock" id="tClock">10:00</span>
+      <button class="t-start" id="tStart" type="button">スタート</button>
+      <button class="t-reset" id="tReset" type="button">リセット</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h3 style="margin-top:0">今日の役割</h3>
+  <div class="roles">
+    <div><label class="f" for="rSales">営業役（練習する人）</label><select id="rSales"></select></div>
+    <div><label class="f" for="rCust">お客様役（演じて採点する人）</label><select id="rCust"></select></div>
+  </div>
+
+  <p class="picker-label" style="margin-top:16px">練習するプロフィールを選んでください（お客様はすべて「田中一郎さん」です）</p>
+  <div class="picker" id="picker"></div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="sales" aria-selected="true" type="button">営業役に見せる画面</button>
+    <button class="tab" role="tab" data-tab="score" aria-selected="false" type="button">お客様役：演じながら採点</button>
+    <button class="tab" role="tab" data-tab="card" aria-selected="false" type="button">お客様役カード（予習用）</button>
+    <button class="tab" role="tab" data-tab="howto" aria-selected="false" type="button">使い方</button>
+  </div>
+
+  <section class="panel on" id="p-sales"></section>
+  <section class="panel" id="p-score"></section>
+  <section class="panel" id="p-card"></section>
+
+  <section class="panel howto" id="p-howto">
+    <h2>使い方</h2>
+    <p class="lead">営業同士で2人1組になり、お客様役と営業役を交代しながら練習します。1回15分（ヒアリング10分＋振り返り5分）が目安です。</p>
+
+    <h3>準備</h3>
+    <ol>
+      <li>「今日の役割」で、営業役とお客様役の名前を選びます。</li>
+      <li>お客様役は自分のスマホでこのページを開き、「お客様役：演じながら採点」を表示します。営業役は「営業役に見せる画面」だけを見ます。
+        <span class="why-txt">理由：営業役がお客様の答えや本音を先に見てしまうと、練習になりません。営業役は、お客様役の画面をのぞかないでください。</span></li>
+      <li>交代するときは、<b>相手がまだ練習していないプロフィール</b>を選びます。
+        <span class="why-txt">理由：お客様役をしたプロフィールは答えを知っているので、自分の練習には使えないためです。</span></li>
+    </ol>
+
+    <h3>ロープレ中（10分）</h3>
+    <ol>
+      <li>お客様役が上部の「スタート」を押します。10分たつと音が鳴り、振り返り5分に切り替わります。</li>
+      <li>お客様役は、聞かれていないことは自分から話しません。浅く聞かれたら灰色の答えまで、深掘りされたらオレンジの答えを話します。
+        <span class="why-txt">理由：親切に話してしまうと、営業役が聞けていなくても会話が進み、どこが足りないのか分からなくなるためです。</span></li>
+      <li>お客様役は、聞かれた項目をその場でタップしていきます。</li>
+    </ol>
+
+    <h3>振り返り（5分）</h3>
+    <ol>
+      <li>本音ごとに ◎ △ × を選ぶと、判定が自動で出ます。</li>
+      <li>お客様役は「良かった点」「直す点（1つ）」を書いて、営業役に伝えます。営業役も、お客様役をやって気づいたことを話します。
+        <span class="why-txt">理由：お客様の立場に立つと、「どう聞かれたら話しやすいか」がよく分かるためです。</span></li>
+      <li>「Chatwork用にコピー」を押して、自分の課のリーダーにChatworkで報告します。</li>
+    </ol>
+
+    <h3>合格の目安</h3>
+    <div class="box">
+      <p style="margin:0">本音をすべて ◎ で引き出せて、基本18項目のうち15項目（約8割）以上を聞けたら合格です。上司との正式なロープレと同じ基準です。</p>
+      <p class="note">ここでの練習は記録に残りません。上司とのロープレ（レベル1〜6）に向けた自主練習としてお使いください。</p>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===== 基本ヒアリング18項目 ===== */
+const BASE_ITEMS = [
+  {id:"family",   label:"家族構成（年齢）"},
+  {id:"h_work",   label:"ご主人の勤務先・場所"},
+  {id:"h_income", label:"ご主人の年収"},
+  {id:"h_years",  label:"ご主人の勤続年数"},
+  {id:"w_work",   label:"奥様の勤務先・年収"},
+  {id:"w_years",  label:"奥様の勤続年数・今後の働き方"},
+  {id:"kids",     label:"お子様の年齢・学校（園）"},
+  {id:"h_parents",label:"ご主人の実家の場所"},
+  {id:"w_parents",label:"奥様の実家の場所"},
+  {id:"support",  label:"親からの援助の有無"},
+  {id:"current",  label:"今の住まい（種類・家賃・駐車場）"},
+  {id:"budget",   label:"予算（総額・月々の支払い）"},
+  {id:"savings",  label:"自己資金（貯金・頭金）"},
+  {id:"loans",    label:"他の借入（車のローン等）"},
+  {id:"trigger",  label:"購入のきっかけ"},
+  {id:"complaints",label:"今の住まいの不満"},
+  {id:"timing",   label:"入居希望の時期"},
+  {id:"cars",     label:"車の台数"}
+];
+
+/* ===== 練習用プロフィール（お客様はすべて「田中一郎さん」） ===== */
+const PATTERNS = [
+{
+  no:1, title:"共働きで、奥様が夜勤のある看護師", theme:"働き方から住まいの条件を引き出せるか",
+  actor:"ご主人（田中一郎さん・35歳）として演じます。奥様のことは「妻は〜」と代わりに話します。",
+  personality:"穏やかな話しぶり。奥様の仕事の話は、聞かれないと詳しく話しません。",
+  sales:{who:"田中様ご夫婦（30代・お子様1人）", src:"SUUMOで会員登録", area:"富山市五福・呉羽周辺", type:"中古マンションか中古戸建て", budget:null},
+  base:{
+    family:"本人35歳、妻・恵子34歳、長男7歳（小1）",
+    h_work:"電気設備の会社（富山市問屋町）",
+    h_income:"470万円",
+    h_years:"12年",
+    w_work:"杉谷の大学病院で看護師。年収450万円",
+    w_years:"10年。夜勤が月6〜8回ある。辞める予定はない",
+    kids:"長男7歳、五福小学校1年（転校の話は本音B）",
+    h_parents:"富山市水橋",
+    w_parents:"富山市婦中町",
+    support:"なし。「自分たちでやるつもりです」",
+    current:"五福の2LDK賃貸アパート。家賃6.6万円＋駐車場2台で5,000円（合計7.1万円）。住んで7年",
+    budget:"「3,000万円くらいまで」。月々は9万円くらいまでなら",
+    savings:"500万円くらい。頭金は200万円くらい入れたい",
+    loans:"なし",
+    trigger:"「子供が小学校に上がったので、そろそろかなと」",
+    complaints:"「隣と上の部屋の音が気になるんです」（→本音A）",
+    timing:"「1年以内には」",
+    cars:"2台（夫婦それぞれ通勤で使用）"
+  },
+  honneOf:{complaints:0, kids:1},
+  honne:[
+    {title:"奥様の夜勤明けの睡眠（静かな環境が最優先）", why:"奥様が夜勤明けの昼間に眠れない。静かな場所、大きな道路から離れた立地が絶対条件。",
+     triggers:["「音が気になるのは、どんなときですか？」","「奥様のお仕事の時間帯は？」","「お休みの日や昼間の過ごし方は？」"],
+     shallow:"「隣と上の部屋の音が気になるんです」",
+     deep:"「妻が夜勤明けに昼間寝るんですが、今のアパートは昼間の生活音や車の音で、ほとんど眠れないんです。だから静かなところ、できれば大きな道路から離れた場所がいい。マンションなら最上階か角部屋がいいと妻は言ってます」"},
+    {title:"校区を変えない・奥様の通勤は車で20分以内", why:"息子を転校させたくない。奥様は夜中に車で通勤するので、雪の日も考えて病院まで近い方がいい。",
+     triggers:["「学校は変わっても大丈夫ですか？」","「奥様の通勤で気になることは？」","「夜勤の日の通勤はどうされていますか？」"],
+     shallow:"「五福小に通っています」",
+     deep:"「息子が五福小にやっと慣れたので、校区は変えたくないです。妻は夜中に車で杉谷の病院に通うので、雪の日を考えると、職場まで車で20分以内がいいと言ってます」",
+     note:"◎は、校区を変えたくないことと、奥様の通勤（20分以内）の両方を確認できた場合です。"}
+  ]
+},
+{
+  no:2, title:"一人暮らしの母の近くに住みたい", theme:"親の今と将来まで聞けるか",
+  actor:"ご主人（田中一郎さん・45歳）として演じます。奥様のことは「妻は〜」と代わりに話します。",
+  personality:"真面目で口数は少なめ。お母様の話は「ちょっと心配で」と言葉をにごします。",
+  sales:{who:"田中様ご夫婦（40代・お子様2人）", src:"アットホームで問い合わせ", area:"富山市大沢野周辺", type:"中古戸建て", budget:"2,500万円くらい"},
+  base:{
+    family:"本人45歳、妻・恵子43歳、長女16歳（高1）、長男13歳（中1）",
+    h_work:"食品メーカーの工場で製造管理（富山市八尾町）",
+    h_income:"540万円",
+    h_years:"22年",
+    w_work:"歯科医院の受付パート（富山市上大久保）。年収110万円",
+    w_years:"6年。今の働き方を続ける",
+    kids:"長女は高校1年（電車通学）、長男は中学1年",
+    h_parents:"富山市大沢野。母が一人暮らし（父は3年前に亡くなった）（→本音A）",
+    w_parents:"射水市",
+    support:"なし",
+    current:"富山市堀川の3LDK賃貸マンション。家賃8.0万円＋駐車場2台で8,000円（合計8.8万円）。住んで12年",
+    budget:"「2,500万円くらい」。月々は今の家賃より下げたい",
+    savings:"900万円くらい。頭金は500万円くらい入れたい",
+    loans:"なし",
+    trigger:"「家賃を払い続けるのがもったいないので」（→本音A）",
+    complaints:"「家賃が高いのと、駐車場が離れていて不便です」",
+    timing:"「できれば半年以内」",
+    cars:"2台"
+  },
+  honneOf:{h_parents:0, trigger:0},
+  honne:[
+    {title:"母の足が悪くなり、近く（車5分以内）に住みたい", why:"大沢野で一人暮らしの母の買い物や通院を手伝っているが、今の家から30分かかる。",
+     triggers:["「ご実家のご両親はお元気ですか？」","「なぜ大沢野のあたりなんですか？」","「半年以内というのは、何か理由がありますか？」"],
+     shallow:"「家賃を払い続けるのがもったいないので。大沢野は地元なので」",
+     deep:"「実は、大沢野で一人暮らしをしている母が、最近足が悪くなってきて…。買い物や病院の送り迎えをしているんですが、今の家からだと30分かかるんです。母の家から車で5分くらいのところに住みたいんです」"},
+    {title:"将来お母様と同居する可能性（1階の部屋・段差）", why:"いずれ母を引き取る可能性がある。奥様とはまだしっかり話せていない。",
+     triggers:["「将来、お母様と一緒に住む可能性は？」","「お母様が来られたときに気になることは？」","「間取りのご希望は？」"],
+     shallow:"「4LDKくらいあればいいかなと」",
+     deep:"「将来は母を引き取ることになるかもしれません。そうなると、1階に母の部屋が要るし、段差も少ない方がいい。妻とはまだちゃんと話せていないんですが…」",
+     note:"◎は、同居の可能性と、1階の部屋・段差の条件の両方を確認できた場合です。"}
+  ]
+},
+{
+  no:3, title:"自営業で、申告している所得が低い", theme:"自営業のお金の実態を正確に聞けるか",
+  actor:"ご主人（田中一郎さん・40歳）として演じます。奥様のことは「妻は〜」と代わりに話します。",
+  personality:"自信のある話しぶり。お金の話は「年商」で答え、所得の話はぼかします。",
+  sales:{who:"田中様ご夫婦（40代・お子様2人）", src:"自社サイトから来店予約", area:"富山市新庄・荒川周辺", type:"新築か築浅の戸建て", budget:null},
+  base:{
+    family:"本人40歳、妻・恵子38歳、長男10歳、長女7歳",
+    h_work:"個人で内装業を営んでいる（自宅が事務所。従業員2人）",
+    h_income:"「年商は3,000万円くらいです」（→本音A）",
+    h_years:"独立して4年。その前は内装会社に15年勤務",
+    w_work:"主人の仕事の事務・経理を手伝っている（給与は年120万円）",
+    w_years:"独立と同時に4年",
+    kids:"長男10歳（小4）、長女7歳（小1）。2人とも新庄小学校",
+    h_parents:"富山市新庄町",
+    w_parents:"滑川市",
+    support:"なし",
+    current:"新庄の3LDK賃貸アパート。家賃7.5万円＋駐車場3台で9,000円（合計8.4万円）。住んで8年",
+    budget:"「4,000万円くらいは借りられると思ってます」（→本音A）",
+    savings:"「会社の口座にはそれなりに」。個人の貯金は300万円くらい",
+    loans:"仕事用トラックのローン（事業用）月6万円、残り2年",
+    trigger:"「仕事が軌道に乗ってきたので」",
+    complaints:"「資材を置く場所がなくて困っています」（→本音B）",
+    timing:"「来年の春くらいまでに」",
+    cars:"3台（トラック1台・乗用車2台）（→本音B）"
+  },
+  honneOf:{h_income:0, budget:0, complaints:1, cars:1},
+  honne:[
+    {title:"確定申告の所得が低い（去年280万円）", why:"税理士に経費を多めに入れてもらっており、申告所得は低い。住宅ローンの審査では申告所得が見られることを知らない。",
+     triggers:["「確定申告の所得はいくらですか？」","「直近2〜3年分の所得はどうでしたか？」","「年商ではなく、手元に残る金額はどのくらいですか？」"],
+     shallow:"「年商は3,000万円くらいです」",
+     deep:"「確定申告の所得ですか…税理士さんに経費を多めに入れてもらってるので、去年は280万円くらいです。その前の年は250万円。銀行ってそっちを見るんですか？」",
+     note:"◎は、年商ではなく申告所得（280万円）を、複数年分（2〜3年）確認できた場合です。"},
+    {title:"家に事務所と、トラックの車庫・資材倉庫が欲しい", why:"今は別に倉庫を月2万円で借りている。仕事の場所も家でまとめたい。",
+     triggers:["「お仕事の事務所や資材置き場はどうされていますか？」","「家に仕事のスペースは必要ですか？」","「車は何台、どんな車ですか？」"],
+     shallow:"「資材を置く場所がなくて困っています」",
+     deep:"「本当は、家に事務所スペースと、トラックが入る車庫や資材の倉庫が欲しいんです。今は別に倉庫を月2万円で借りているので、それも家でまとめたいんですよね」"}
+  ]
+},
+{
+  no:4, title:"独身だが、実は結婚の予定がある", theme:"家族の「これから」まで聞けるか",
+  actor:"田中一郎さん（42歳・独身）として演じます。",
+  personality:"照れ屋。結婚の話は、聞かれないと自分からは言いません。",
+  sales:{who:"田中様（40代・男性）", src:"SUUMOで会員登録", area:"富山駅周辺", type:"2LDKの中古マンション", budget:"2,000万円くらい"},
+  base:{
+    family:"「一人です」（→本音A）",
+    h_work:"市役所勤務（富山市新桜町）",
+    h_income:"610万円",
+    h_years:"20年",
+    w_work:"「独身なので…」（→本音A：婚約者は保育士・年収330万円）",
+    w_years:"「独身なので…」（→本音A）",
+    kids:"「いません」（子供の予定は本音B）",
+    h_parents:"上市町（父母とも元気）",
+    w_parents:"「独身なので…」（→本音A：婚約者の実家は富山市本郷町）",
+    support:"「親から200万円くらい出すと言われています」",
+    current:"総曲輪の1LDK賃貸マンション。家賃6.2万円＋駐車場1台1万円（合計7.2万円）。住んで10年",
+    budget:"「2,000万円くらい」。月々は7万円くらい",
+    savings:"1,200万円くらい",
+    loans:"なし",
+    trigger:"「年齢的に、家賃を払い続けるのがもったいなくて」（→本音A）",
+    complaints:"「特にないですが、少し狭いです」",
+    timing:"「来年の夏くらいまでに」（→本音A）",
+    cars:"1台"
+  },
+  honneOf:{family:0, w_work:0, w_years:0, w_parents:0, trigger:0, timing:0, kids:1},
+  honne:[
+    {title:"来年の夏に結婚予定（婚約者は38歳・保育士）", why:"二人で住む家を探している。照れくさくて自分からは言い出せない。",
+     triggers:["「どなたとお住まいになる予定ですか？」","「将来のご家族の予定は？」","「来年の夏というのは、何か理由がありますか？」","「2LDKにしたい理由は？」"],
+     shallow:"「一人なので、2LDKくらいで十分かなと」",
+     deep:"「実は…来年の夏に結婚する予定なんです。相手は38歳で保育士をしていて、年収は330万円くらいです。彼女の実家は本郷町です。2人で住むことを考えています」"},
+    {title:"子供が欲しい（広さ）と、二人でローンを組むかどうか", why:"子供ができると2LDKでは狭い。収入合算やペアローンのことはよく分かっていない。",
+     triggers:["「お子様のご予定は？」","「将来を考えた間取りは？」","「お二人で住宅ローンを組むことは考えていますか？」"],
+     shallow:"「まだ先のことなので…」",
+     deep:"「子供は欲しいと2人で話しています。そうなると2LDKだと狭いかもしれないですね。ローンも2人で組んだ方がいいのか、正直よく分かっていません」",
+     note:"◎は、子供の希望（広さへの影響）と、二人でローンを組む考えの両方を確認できた場合です。"}
+  ]
+},
+{
+  no:5, title:"50代で、定年後の返済が心配", theme:"年齢とお金の将来設計を聞けるか",
+  actor:"ご主人（田中一郎さん・54歳）として演じます。奥様のことは「妻は〜」と代わりに話します。",
+  personality:"慎重で、「この年でローンは無理ですよね」と弱気になりがちです。",
+  sales:{who:"田中様ご夫婦（50代）", src:"自社サイトから来店予約", area:"富山市中心部（市内電車沿線）", type:"中古マンション", budget:null},
+  base:{
+    family:"本人54歳、妻・恵子52歳。長男27歳・長女24歳は独立して県外",
+    h_work:"建設コンサルタント会社（富山市安住町）",
+    h_income:"680万円",
+    h_years:"30年。定年は60歳（定年後の話は本音A）",
+    w_work:"保険会社の事務パート。年収150万円",
+    w_years:"15年。65歳くらいまで続けたい",
+    kids:"長男27歳（東京で会社員）、長女24歳（金沢で会社員）",
+    h_parents:"両親とも他界（実家の話は本音B）",
+    w_parents:"富山市呉羽（母が元気）",
+    support:"なし",
+    current:"富山市藤ノ木の一戸建て賃貸（4LDK）。家賃8.5万円（駐車場込み）。住んで20年",
+    budget:"「2,000万円くらい。でもこの年でローンは無理ですよね」（→本音A）",
+    savings:"1,500万円くらい。頭金をどれだけ入れるか迷っている",
+    loans:"なし",
+    trigger:"「子供が独立して、広い家がいらなくなったので」",
+    complaints:"「家が広すぎて掃除が大変。冬の雪かきもつらいです」",
+    timing:"「定年までには」",
+    cars:"2台（マンションなら1台に減らしたい）"
+  },
+  honneOf:{budget:0, h_years:0, h_parents:1},
+  honne:[
+    {title:"退職金・定年後の収入・何歳までに返したいか", why:"60歳で退職金約1,800万円。65歳まで再雇用で年収350万円程度。70歳までに完済したい。",
+     triggers:["「退職金のご予定はありますか？」","「定年後のお仕事や収入はどうなりますか？」","「何歳までに返し終えたいですか？」"],
+     shallow:"「この年でローンは無理ですよね」",
+     deep:"「60歳で退職金が1,800万円くらい出る予定です。再雇用で65歳までは働けますが、年収は350万円くらいに下がります。年金生活になる前に、ローンは70歳くらいまでには終わらせたいんです」",
+     note:"◎は、退職金・定年後の収入・完済したい年齢の3つを確認できた場合です。"},
+    {title:"八尾町の実家が空き家のまま（売って資金にしたい）", why:"固定資産税がかかり続けている。売れるなら購入資金の足しにしたいが、どうすればいいか分からない。",
+     triggers:["「ご実家はどうされていますか？」","「売却を考えている不動産はありますか？」","「ほかにお持ちの不動産はありますか？」"],
+     shallow:"「両親はもう亡くなっています」",
+     deep:"「八尾町に実家が空き家のまま残っているんです。固定資産税もかかるし、売れるなら売って購入資金の足しにしたいんですけど、どうしたらいいか分からなくて」"}
+  ]
+},
+{
+  no:6, title:"長男で、いずれ実家を継ぐかもしれない", theme:"言い出しにくい家の事情を聞けるか",
+  actor:"ご主人（田中一郎さん・32歳）として演じます。奥様のことは「妻は〜」と代わりに話します。",
+  personality:"前向きで乗り気。ただし実家の話になると歯切れが悪くなります。",
+  sales:{who:"田中様ご夫婦（30代・お子様1人）", src:"ライフルホームズで会員登録", area:"富山市堀川・山室周辺", type:"中古戸建て（リノベも検討）", budget:null},
+  base:{
+    family:"本人32歳、妻・恵子30歳、長女1歳",
+    h_work:"自動車部品メーカーの工場（富山市内の工業団地）",
+    h_income:"430万円",
+    h_years:"10年",
+    w_work:"育休中。もとは市内の美容院に勤務。復帰後は時短で年収180万円くらい",
+    w_years:"8年。来年4月に復帰予定",
+    kids:"長女1歳。来年4月から保育園に預けたい",
+    h_parents:"南砺市（農家。父母と祖母が住んでいる）（→本音A）",
+    w_parents:"富山市山室",
+    support:"「妻の親から100万円くらい」",
+    current:"堀川町の2LDK賃貸アパート。家賃6.3万円＋駐車場2台で6,000円（合計6.9万円）。住んで4年",
+    budget:"「2,800万円くらい」。月々は8万円まで",
+    savings:"350万円くらい",
+    loans:"なし",
+    trigger:"「子供が生まれたので」",
+    complaints:"「狭いのと、古くて寒いです」",
+    timing:"「妻の仕事復帰（来年4月）までに」",
+    cars:"2台"
+  },
+  honneOf:{h_parents:0},
+  honne:[
+    {title:"長男で、南砺の実家（農家）を継ぐことを期待されている", why:"親からは戻ってきてほしいと言われているが、奥様は南砺に住みたくない。購入のことは親にまだ話していない。",
+     triggers:["「ご実家はどなたが継がれるんですか？」","「ご兄弟はいらっしゃいますか？」","「ご両親は今回の購入について何かおっしゃっていますか？」"],
+     shallow:"「実家は南砺です」",
+     deep:"「僕は長男で、親からはいずれ戻って家と田んぼを継いでほしいと言われています。でも妻は南砺には住みたくないと言っていて…。家を買うことは、親にはまだ話していないんです」"},
+    {title:"将来戻る可能性があるので、売りやすい・貸しやすい家がいい", why:"10年後に実家へ戻る可能性もゼロではない。",
+     triggers:["「将来、住み替えの可能性はありますか？」","「この家に何年くらい住むおつもりですか？」","「買った家を将来どうしたいですか？」"],
+     shallow:"「ずっと住むつもりです」",
+     deep:"「正直、10年後に実家に戻る可能性もゼロじゃないです。そうなったときに、売ったり貸したりしやすい家だと安心です」",
+     note:"◎は、将来戻る可能性と、売りやすさ・貸しやすさを気にしていることの両方を確認できた場合です。"}
+  ]
+}
+];
+
+
+/* ===== 営業の名前（増やすときはここに追加） ===== */
+const STAFF = ["井上","吉田","西島","木下","小山","牛島","山田","山藤","その他"];
+const COMMON_RULES = [
+  "聞かれていないことは、自分から話しません。",
+  "浅い質問には「浅い答え」まで。深掘りされたら「深掘りされたときの答え」を話します。",
+  "「はい・いいえ」で答えられる質問には、短く答えます。",
+  "カードにないことを聞かれたら「考えたことないです」「わからないです」と答えます（作り話をしない）。",
+  "営業役が物件や提案の話を始めても、今回はヒアリングだけを見ます。"
+];
+const letters = ["A","B","C"];
+
+let curNo = 1;
+const roles = {sales:STAFF[0], cust:STAFF[1]};
+const scores = {};
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pat = ()=>PATTERNS.find(x=>x.no===curNo);
+const today = ()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function getScore(){
+  if(!scores[curNo]) scores[curNo] = {base:{}, honne:pat().honne.map(()=>null), good:"", fix:""};
+  return scores[curNo];
+}
+
+/* ===== 役割 ===== */
+function renderRoles(){
+  $("#rSales").innerHTML = STAFF.map(s=>`<option ${s===roles.sales?"selected":""}>${s}</option>`).join("");
+  $("#rCust").innerHTML  = STAFF.map(s=>`<option ${s===roles.cust?"selected":""}>${s}</option>`).join("");
+  $("#rSales").onchange = e=>roles.sales=e.target.value;
+  $("#rCust").onchange  = e=>roles.cust=e.target.value;
+}
+
+/* ===== プロフィール選択 ===== */
+function renderPicker(){
+  $("#picker").innerHTML = PATTERNS.map(p=>`
+    <button class="pbtn" type="button" data-no="${p.no}" aria-pressed="${p.no===curNo}">
+      <b>練習${p.no}：${esc(p.title)}</b><span>${esc(p.theme)}</span>
+    </button>`).join("");
+  document.querySelectorAll(".pbtn").forEach(b=>b.onclick=()=>{curNo=+b.dataset.no;renderAll();});
+}
+
+/* ===== 営業役に見せる画面 ===== */
+function renderSales(){
+  const s = pat().sales;
+  const rows = [["希望エリア",s.area],["物件の種類",s.type],["予算",s.budget||"未登録（ヒアリングで確認）",!!s.budget]];
+  $("#p-sales").innerHTML = `
+    <div class="sales-sheet">
+      <p class="who">${esc(s.who)}</p>
+      <p class="src">反響：${esc(s.src)}</p>
+      <dl style="margin:0">
+        ${rows.map(r=>`<div class="sales-row"><dt>${r[0]}</dt><dd class="${r[2]?'money':''}">${esc(r[1])}</dd></div>`).join("")}
+      </dl>
+      <p class="sales-note">分かっているのはこれだけです。ここから先は、ヒアリングで聞き出してください。</p>
+    </div>`;
+}
+
+/* ===== お客様役カード（予習用） ===== */
+function renderCard(){
+  const p = pat(), hmap = p.honneOf||{};
+  $("#p-card").innerHTML = `
+    <div class="warn">この画面は営業役に見せないでください（お客様役のスマホで表示）</div>
+    <h2>練習${p.no}：${esc(p.title)}</h2>
+    <p class="lead">見るポイント：${esc(p.theme)}</p>
+    <div class="role"><div class="r1">${esc(p.actor)}</div><div class="r2">演じ方：${esc(p.personality)}</div></div>
+    <h3>お客様役のルール</h3>
+    <div class="box"><ul class="rules">${COMMON_RULES.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>
+    <h3>本音（深掘りされたら話す）</h3>
+    ${p.honne.map((h,i)=>`
+      <div class="honne">
+        <p class="ht">本音${letters[i]}：${esc(h.title)}</p>
+        <p class="why">${esc(h.why)}</p>
+        <div class="trig"><span class="trig-label">こう聞かれたら深い答えを話す</span>
+          <ul>${h.triggers.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+        <div class="ladder">
+          <div class="step s1"><div class="sl">浅く聞かれたときの答え（ここで止める）</div><div class="say">${esc(h.shallow)}</div></div>
+          <div class="arrow">▼ 深掘りされたら</div>
+          <div class="step s2"><div class="sl">深掘りされたときの答え</div><div class="say">${esc(h.deep)}</div></div>
+        </div>
+        ${h.note?`<p class="note">${esc(h.note)}</p>`:""}
+      </div>`).join("")}
+    <h3>基本情報（聞かれたら答える）</h3>
+    <div class="table-scroll"><table class="base-table">
+      ${BASE_ITEMS.map(it=>`<tr><th>${esc(it.label)}</th><td>${esc(p.base[it.id])}${hmap[it.id]!==undefined?`<span class="tag-honne">本音${letters[hmap[it.id]]}に関係</span>`:""}</td></tr>`).join("")}
+    </table></div>`;
+}
+
+/* ===== 演じながら採点 ===== */
+function calc(){
+  const sc = getScore(), N = BASE_ITEMS.length;
+  const baseOk = BASE_ITEMS.filter(it=>sc.base[it.id]).length;
+  const hv = sc.honne, allDeep = hv.every(v=>v===2), deepCount = hv.filter(v=>v===2).length;
+  let grade;
+  if(allDeep && baseOk===N) grade=5;
+  else if(allDeep && baseOk>=15) grade=4;
+  else if(deepCount*2>=hv.length && baseOk>=11) grade=3;
+  else if(deepCount>=1 || baseOk>=11) grade=2;
+  else grade=1;
+  return {baseOk, grade, pass:grade>=4, scored:hv.every(v=>v!==null)};
+}
+function renderScore(){
+  const p = pat(), sc = getScore(), hmap = p.honneOf||{};
+  $("#p-score").innerHTML = `
+    <div class="warn">この画面は営業役に見せないでください（お客様役のスマホで表示）</div>
+    <h2>練習${p.no}：${esc(p.title)}</h2>
+    <p class="lead">この画面を見ながら田中一郎さんを演じ、聞かれた項目をその場でタップします。本音は、灰色の答えを浅く聞かれたときに、オレンジの答えを深掘りされたときに話します。</p>
+    <div class="role" style="margin-bottom:6px"><div class="r1">${esc(p.actor)}</div><div class="r2">演じ方：${esc(p.personality)}</div></div>
+
+    <h3>本音を引き出せたか</h3>
+    ${p.honne.map((h,i)=>`
+      <div class="hscore"><div class="hn">本音${letters[i]}：${esc(h.title)}</div>
+        <div class="mini"><span class="trig-label">深い答えを話すきっかけ：</span>${h.triggers.map(t=>esc(t)).join(" ／ ")}</div>
+        <div class="ladder" style="margin-bottom:12px">
+          <div class="step s1"><div class="sl">浅く聞かれたら</div><div class="say">${esc(h.shallow)}</div></div>
+          <div class="step s2" style="margin-top:6px"><div class="sl">深掘りされたら</div><div class="say">${esc(h.deep)}</div></div>
+        </div>
+        ${h.note?`<p class="note" style="margin:0 0 10px">${esc(h.note)}</p>`:""}
+        <div class="seg" data-i="${i}">
+          <button type="button" class="v2 ${sc.honne[i]===2?'on':''}" data-v="2">◎ 深掘りして引き出せた</button>
+          <button type="button" class="v1 ${sc.honne[i]===1?'on':''}" data-v="1">△ 浅い答えで止まった</button>
+          <button type="button" class="v0 ${sc.honne[i]===0?'on':''}" data-v="0">× 聞けなかった</button>
+        </div></div>`).join("")}
+
+    <h3>基本18項目（聞かれたら答えを話し、聞けた項目をタップ）</h3>
+    <div class="check-list">
+      ${BASE_ITEMS.map(it=>`<button type="button" class="chk" data-id="${it.id}" aria-pressed="${!!sc.base[it.id]}"><span class="mk">${sc.base[it.id]?"✓":""}</span><span class="txt"><span class="lbl">${esc(it.label)}${hmap[it.id]!==undefined?`<span class="tag-honne">本音${letters[hmap[it.id]]}に関係</span>`:""}</span><span class="ans">${esc(p.base[it.id])}</span></span></button>`).join("")}
+    </div>
+
+    <div id="resultBox"></div>
+
+    <h3>振り返り</h3>
+    <div style="display:grid;gap:12px">
+      <div><label class="f" for="fGood">良かった点</label><textarea id="fGood">${esc(sc.good)}</textarea></div>
+      <div><label class="f" for="fFix">直す点（1つに絞る）</label><textarea id="fFix">${esc(sc.fix)}</textarea></div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn main" id="btnCopy">Chatwork用にコピー</button>
+      <button type="button" class="btn sub" id="btnClear">採点をやり直す</button>
+    </div>`;
+
+  document.querySelectorAll(".seg").forEach(seg=>{
+    seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ sc.honne[+seg.dataset.i]=+b.dataset.v; renderScore(); });
+  });
+  document.querySelectorAll(".chk").forEach(b=>b.onclick=()=>{ sc.base[b.dataset.id]=!sc.base[b.dataset.id]; renderScore(); });
+  $("#fGood").oninput=e=>sc.good=e.target.value;
+  $("#fFix").oninput=e=>sc.fix=e.target.value;
+  $("#btnCopy").onclick=copyResult;
+  $("#btnClear").onclick=()=>{ if(confirm("このプロフィールの採点と振り返りを消します。よろしいですか？")){ delete scores[curNo]; renderScore(); } };
+  renderResult();
+}
+function renderResult(){
+  const r = calc();
+  if(!r.scored){
+    $("#resultBox").innerHTML = `<div class="box" style="margin-top:24px">本音をすべて ◎ △ × のどれかに付けると、判定が表示されます。（基本項目：<b>${r.baseOk}</b> / ${BASE_ITEMS.length}）</div>`;
+    return;
+  }
+  $("#resultBox").innerHTML = `
+    <div class="result ${r.pass?'pass':'fail'}">
+      <div class="verdict">${r.pass?"合格":"不合格"}</div>
+      <div class="grade">5段階評価 <em>${r.grade}</em></div>
+      <div class="detail">基本項目 <b>${r.baseOk}</b> / ${BASE_ITEMS.length}（合格は15以上）・本音 ◎ <b>${getScore().honne.filter(v=>v===2).length}</b> / ${pat().honne.length}（合格はすべて ◎）</div>
+    </div>`;
+}
+function copyResult(){
+  const r = calc();
+  if(!r.scored){ toast("本音の採点（◎△×）をすべて付けてください"); return; }
+  const p = pat(), sc = getScore(), mark = {2:"◎",1:"△",0:"×"};
+  const missed = BASE_ITEMS.filter(it=>!sc.base[it.id]).map(it=>it.label);
+  const txt = [
+    "【ヒアリング自主練習の報告】",
+    "実施日："+today(),
+    "営業役："+roles.sales+"　お客様役："+roles.cust,
+    "練習"+p.no+"："+p.title,
+    "判定："+(r.pass?"合格":"不合格")+"（5段階評価："+r.grade+"）",
+    "本音："+p.honne.map((h,i)=>"本音"+letters[i]+mark[sc.honne[i]]).join(" "),
+    "基本項目："+r.baseOk+"/"+BASE_ITEMS.length,
+    "聞けなかった項目："+(missed.length?missed.join("、"):"なし"),
+    "",
+    "■良かった点", sc.good||"（未記入）",
+    "■直す点", sc.fix||"（未記入）"
+  ].join("\n");
+  const done=()=>toast("コピーしました。Chatworkに貼り付けてください");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+  } else fallbackCopy(txt,done);
+}
+function fallbackCopy(t,cb){
+  const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{document.execCommand("copy"); cb();}catch(e){toast("コピーできませんでした");}
+  ta.remove();
+}
+let toastT;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2800);}
+
+/* ===== タブ ===== */
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("on",x.id==="p-"+t.dataset.tab));
+});
+
+/* ===== タイマー ===== */
+const PHASES=[{label:"ヒアリング 10分",sec:600},{label:"振り返り 5分",sec:300}];
+let ph=0, left=600, tick=null;
+function drawTimer(){
+  const m=Math.floor(left/60), s=left%60;
+  $("#tClock").textContent=m+":"+String(s).padStart(2,"0");
+  $("#tClock").classList.toggle("fb",ph===1);
+  $("#tPhase").textContent=left===0&&ph===1?"終了":PHASES[ph].label;
+  $("#tStart").textContent=tick?"一時停止":"スタート";
+}
+function beep(){
+  try{const c=new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.35,0.7].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0.25,c.currentTime+d);o.start(c.currentTime+d);o.stop(c.currentTime+d+0.22);});
+  }catch(e){}
+}
+$("#tStart").onclick=()=>{
+  if(tick){clearInterval(tick);tick=null;drawTimer();return;}
+  if(left===0&&ph===1)return;
+  tick=setInterval(()=>{
+    left--;
+    if(left<=0){ beep(); if(ph===0){ph=1;left=PHASES[1].sec;} else {left=0;clearInterval(tick);tick=null;} }
+    drawTimer();
+  },1000);
+  drawTimer();
+};
+$("#tReset").onclick=()=>{clearInterval(tick);tick=null;ph=0;left=PHASES[0].sec;drawTimer();};
+
+function renderAll(){ renderPicker(); renderSales(); renderScore(); renderCard(); }
+renderRoles(); renderAll(); drawTimer();
+</script>
+</body>
+</html>
 
