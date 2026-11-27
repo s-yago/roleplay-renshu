@@ -173,15 +173,19 @@ textarea{min-height:90px;resize:vertical}
 }
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 
-.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:6px}
-.role-tag{display:inline-block;background:var(--orange);color:#fff;border-radius:8px;padding:0 10px;font-size:15px;font-weight:800;margin-right:6px}
 .top{background:var(--navy-2)}
 body::before{background:var(--navy-2)}
-/* ===== 深掘りドリル ===== */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:6px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mbtn{border:3px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:12px 16px;text-align:left;line-height:1.45}
+.mbtn b{display:block;font-size:22px}
+.mbtn span{font-size:16px;color:var(--sub)}
+.mbtn[aria-pressed="true"]{border-color:var(--orange);background:var(--deep-bg)}
+.tab[hidden]{display:none}
+/* 深掘りドリル */
 .kata{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .kata div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
 .kata b{display:block;font-size:20px;color:var(--orange)}
-.drill-no{font-size:17px;color:var(--sub);font-weight:700;margin:0 0 6px}
 .drill-q{background:var(--deep-bg);border-left:8px solid var(--orange);border-radius:14px;padding:16px 20px;font-size:26px;font-weight:800;line-height:1.6}
 .drill-prev{background:var(--shallow-bg);border-radius:12px;padding:10px 16px;font-size:18px;color:var(--sub);margin-bottom:8px}
 .drill-guide{font-size:18px;margin:12px 0 8px}
@@ -196,13 +200,16 @@ body::before{background:var(--navy-2)}
 .stat{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:16px;color:var(--sub);font-weight:700}
 .stat b{display:block;font-size:32px;color:var(--orange)}
 .seg.big button{font-size:18px;padding:12px 10px}
+/* 提案練習 */
+.model-list{margin:0;padding-left:1.3em}
+.model-list li{margin:6px 0;font-size:19px}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="top-in">
-    <div class="brand">ヒアリング 自主練習<small>営業同士で、お客様役を交代しながら練習</small></div>
+    <div class="brand">ヒアリング 自主練習<small>お客様役を交代しながら練習（営業・工務）</small></div>
     <div class="timer" aria-live="polite">
       <span class="phase" id="tPhase">ヒアリング 10分</span>
       <span class="clock" id="tClock">10:00</span>
@@ -213,18 +220,22 @@ body::before{background:var(--navy-2)}
 </header>
 
 <main class="wrap">
-  <h3 style="margin-top:0">今日の役割</h3>
+  <h3 style="margin-top:0">練習の種類</h3>
+  <div class="modes" id="modes"></div>
+
+  <h3>今日の役割</h3>
   <div class="roles">
-    <div><label class="f" for="rSales">営業役（練習する人）</label><select id="rSales"></select></div>
+    <div><label class="f" for="rSales">練習する人</label><select id="rSales"></select></div>
     <div><label class="f" for="rCust">お客様役（演じて採点する人）</label><select id="rCust"></select></div>
   </div>
 
-  <p class="picker-label" style="margin-top:16px">練習するプロフィールを選んでください（お客様はすべて「田中一郎さん」です）</p>
+  <p class="picker-label" style="margin-top:16px" id="pickerLabel"></p>
   <div class="picker" id="picker"></div>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-tab="sales" aria-selected="true" type="button">営業役に見せる画面</button>
+    <button class="tab" role="tab" data-tab="sales" aria-selected="true" type="button">練習する人に見せる画面</button>
     <button class="tab" role="tab" data-tab="score" aria-selected="false" type="button">お客様役：演じながら採点</button>
+    <button class="tab" role="tab" data-tab="prop" aria-selected="false" type="button" id="tabProp">提案練習</button>
     <button class="tab" role="tab" data-tab="card" aria-selected="false" type="button">お客様役カード（予習用）</button>
     <button class="tab" role="tab" data-tab="drill" aria-selected="false" type="button">深掘りドリル</button>
     <button class="tab" role="tab" data-tab="howto" aria-selected="false" type="button">使い方</button>
@@ -232,53 +243,52 @@ body::before{background:var(--navy-2)}
 
   <section class="panel on" id="p-sales"></section>
   <section class="panel" id="p-score"></section>
+  <section class="panel" id="p-prop"></section>
   <section class="panel" id="p-card"></section>
-
   <section class="panel" id="p-drill"></section>
 
   <section class="panel howto" id="p-howto">
     <h2>使い方</h2>
-    <p class="lead">営業同士で2人1組になり、お客様役と営業役を交代しながら練習します。1回15分（ヒアリング10分＋振り返り5分）が目安です。</p>
+    <p class="lead">2人1組で、お客様役と練習する人を交代しながら練習します。上の「練習の種類」で、営業（購入のお客様）か工務（倉庫・ガレージ／リノベ）を選びます。営業スタッフがリノベの打ち合わせを練習したいときは、工務を選んでください。</p>
 
     <h3>準備</h3>
     <ol>
-      <li>「今日の役割」で、営業役とお客様役の名前を選びます。</li>
-      <li>お客様役は自分のスマホでこのページを開き、「お客様役：演じながら採点」を表示します。営業役は「営業役に見せる画面」だけを見ます。
-        <span class="why-txt">理由：営業役がお客様の答えや本音を先に見てしまうと、練習になりません。営業役は、お客様役の画面をのぞかないでください。</span></li>
+      <li>「今日の役割」で、練習する人とお客様役の名前を選びます。</li>
+      <li>お客様役は自分のスマホでこのページを開き、「お客様役：演じながら採点」を表示します。練習する人は「練習する人に見せる画面」だけを見ます。
+        <span class="why-txt">理由：答えや本音を先に見てしまうと、練習になりません。練習する人は、お客様役の画面をのぞかないでください。</span></li>
       <li>交代するときは、<b>相手がまだ練習していないプロフィール</b>を選びます。
         <span class="why-txt">理由：お客様役をしたプロフィールは答えを知っているので、自分の練習には使えないためです。</span></li>
     </ol>
 
-    <h3>ロープレ中（10分）</h3>
+    <h3>ヒアリング（10分）</h3>
     <ol>
       <li>お客様役が上部の「スタート」を押します。10分たつと音が鳴り、振り返り5分に切り替わります。</li>
       <li>お客様役は、聞かれていないことは自分から話しません。浅く聞かれたら灰色の答えまで、深掘りされたらオレンジの答えを話します。
-        <span class="why-txt">理由：親切に話してしまうと、営業役が聞けていなくても会話が進み、どこが足りないのか分からなくなるためです。</span></li>
-      <li>お客様役は、聞かれた項目をその場でタップしていきます。</li>
+        <span class="why-txt">理由：親切に話してしまうと、聞けていなくても会話が進み、どこが足りないのか分からなくなるためです。</span></li>
+      <li>お客様役は、聞かれた項目をその場でタップし、最後に本音ごとに ◎ △ × を付けます。</li>
     </ol>
 
-    <h3>振り返り（5分）</h3>
+    <h3>提案練習（工務のみ・3分）</h3>
     <ol>
-      <li>本音ごとに ◎ △ × を選ぶと、判定が自動で出ます。</li>
-      <li>お客様役は「良かった点」「直す点（1つ）」を書いて、営業役に伝えます。営業役も、お客様役をやって気づいたことを話します。
-        <span class="why-txt">理由：お客様の立場に立つと、「どう聞かれたら話しやすいか」がよく分かるためです。</span></li>
-      <li>「Chatwork用にコピー」を押して、自分の課のリーダーにChatworkで報告します。</li>
+      <li>ヒアリングが終わったら、練習する人が、聞き出した内容をもとに<b>3分で提案</b>を話します。</li>
+      <li>お客様役は「提案練習」の画面で、できていた項目をタップします。終わったら「模範の提案を見る」を押し、二人で読み比べます。
+        <span class="why-txt">理由：ヒアリングで聞いた本音を、提案の根拠として使えるかどうかが、お客様に選ばれるかの分かれ道だからです。</span></li>
+      <li>トイレや簡易な事務スペースなど、お客様が言わなかった提案ができるかも大事なポイントです。金額や仕様は、会社の資料で確認したものを使ってください。</li>
     </ol>
 
     <h3>深掘りドリル（5分）</h3>
     <ol>
-      <li>「深掘りドリル」を開きます。お客様役がスマホで出題し、営業役は画面を見ずに答えます。
-        <span class="why-txt">理由：模範の返しを先に見てしまうと、自分の言葉で返す練習にならないためです。</span></li>
-      <li>お客様役は、お客様の一言を読み上げます。営業役は「受け止める（共感）＋掘る（深掘り）」の1セットで返します。</li>
-      <li>深掘りされたら、お客様役は次の答えを読みます。深掘りがなければ、そのお題はそこで終わりです。2回掘れたら、最後に「ということは〜ですね」とまとめ返しをしてもらいます。
-        <span class="why-txt">理由：本音は一度では出てこないので、「3回掘る」ことを体で覚えるためです。</span></li>
-      <li>終わったら模範の返しを二人で読み、自分の返しと比べます。5分で3問くらいが目安です。</li>
+      <li>お客様役がスマホで出題し、練習する人は画面を見ずに「受け止める＋掘る」で返します。</li>
+      <li>深掘りされたら次の答えを読み、2回掘れたら「ということは〜ですね」とまとめ返しをしてもらいます。5分で3問くらいが目安です。</li>
     </ol>
+
+    <h3>報告</h3>
+    <p>終わったら、各画面の「Chatwork用にコピー」を押して、自分の上司にChatworkで報告します。</p>
 
     <h3>合格の目安</h3>
     <div class="box">
-      <p style="margin:0">本音をすべて ◎ で引き出せて、基本18項目のうち15項目（約8割）以上を聞けたら合格です。上司との正式なロープレと同じ基準です。</p>
-      <p class="note">ここでの練習は記録に残りません。上司とのロープレ（レベル1〜6）に向けた自主練習としてお使いください。</p>
+      <p style="margin:0">ヒアリングは、本音をすべて ◎ で引き出せて、基本項目の約8割以上を聞けたら合格です。提案は、すべてのチェック項目ができたら合格です。</p>
+      <p class="note">ここでの練習は記録に残りません。</p>
     </div>
   </section>
 </main>
@@ -540,234 +550,6 @@ const PATTERNS = [
 }
 ];
 
-
-/* ===== 営業の名前（増やすときはここに追加） ===== */
-const STAFF = ["井上","吉田","西島","木下","小山","牛島","山田","山藤","その他"];
-const COMMON_RULES = [
-  "聞かれていないことは、自分から話しません。",
-  "浅い質問には「浅い答え」まで。深掘りされたら「深掘りされたときの答え」を話します。",
-  "「はい・いいえ」で答えられる質問には、短く答えます。",
-  "カードにないことを聞かれたら「考えたことないです」「わからないです」と答えます（作り話をしない）。",
-  "営業役が物件や提案の話を始めても、今回はヒアリングだけを見ます。"
-];
-const letters = ["A","B","C"];
-
-let curNo = 1;
-const roles = {sales:STAFF[0], cust:STAFF[1]};
-const scores = {};
-const $ = s=>document.querySelector(s);
-const esc = s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const pat = ()=>PATTERNS.find(x=>x.no===curNo);
-const today = ()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
-function getScore(){
-  if(!scores[curNo]) scores[curNo] = {base:{}, honne:pat().honne.map(()=>null), good:"", fix:""};
-  return scores[curNo];
-}
-
-/* ===== 役割 ===== */
-function renderRoles(){
-  $("#rSales").innerHTML = STAFF.map(s=>`<option ${s===roles.sales?"selected":""}>${s}</option>`).join("");
-  $("#rCust").innerHTML  = STAFF.map(s=>`<option ${s===roles.cust?"selected":""}>${s}</option>`).join("");
-  $("#rSales").onchange = e=>roles.sales=e.target.value;
-  $("#rCust").onchange  = e=>roles.cust=e.target.value;
-}
-
-/* ===== プロフィール選択 ===== */
-function renderPicker(){
-  $("#picker").innerHTML = PATTERNS.map(p=>`
-    <button class="pbtn" type="button" data-no="${p.no}" aria-pressed="${p.no===curNo}">
-      <b>練習${p.no}：${esc(p.title)}</b><span>${esc(p.theme)}</span>
-    </button>`).join("");
-  document.querySelectorAll(".pbtn").forEach(b=>b.onclick=()=>{curNo=+b.dataset.no;renderAll();});
-}
-
-/* ===== 営業役に見せる画面 ===== */
-function renderSales(){
-  const s = pat().sales;
-  const rows = [["希望エリア",s.area],["物件の種類",s.type],["予算",s.budget||"未登録（ヒアリングで確認）",!!s.budget]];
-  $("#p-sales").innerHTML = `
-    <div class="sales-sheet">
-      <p class="who">${esc(s.who)}</p>
-      <p class="src">反響：${esc(s.src)}</p>
-      <dl style="margin:0">
-        ${rows.map(r=>`<div class="sales-row"><dt>${r[0]}</dt><dd class="${r[2]?'money':''}">${esc(r[1])}</dd></div>`).join("")}
-      </dl>
-      <p class="sales-note">分かっているのはこれだけです。ここから先は、ヒアリングで聞き出してください。</p>
-    </div>`;
-}
-
-/* ===== お客様役カード（予習用） ===== */
-function renderCard(){
-  const p = pat(), hmap = p.honneOf||{};
-  $("#p-card").innerHTML = `
-    <div class="warn">この画面は営業役に見せないでください（お客様役のスマホで表示）</div>
-    <h2>練習${p.no}：${esc(p.title)}</h2>
-    <p class="lead">見るポイント：${esc(p.theme)}</p>
-    <div class="role"><div class="r1">${esc(p.actor)}</div><div class="r2">演じ方：${esc(p.personality)}</div></div>
-    <h3>お客様役のルール</h3>
-    <div class="box"><ul class="rules">${COMMON_RULES.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>
-    <h3>本音（深掘りされたら話す）</h3>
-    ${p.honne.map((h,i)=>`
-      <div class="honne">
-        <p class="ht">本音${letters[i]}：${esc(h.title)}</p>
-        <p class="why">${esc(h.why)}</p>
-        <div class="trig"><span class="trig-label">こう聞かれたら深い答えを話す</span>
-          <ul>${h.triggers.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
-        <div class="ladder">
-          <div class="step s1"><div class="sl">浅く聞かれたときの答え（ここで止める）</div><div class="say">${esc(h.shallow)}</div></div>
-          <div class="arrow">▼ 深掘りされたら</div>
-          <div class="step s2"><div class="sl">深掘りされたときの答え</div><div class="say">${esc(h.deep)}</div></div>
-        </div>
-        ${h.note?`<p class="note">${esc(h.note)}</p>`:""}
-      </div>`).join("")}
-    <h3>基本情報（聞かれたら答える）</h3>
-    <div class="table-scroll"><table class="base-table">
-      ${BASE_ITEMS.map(it=>`<tr><th>${esc(it.label)}</th><td>${esc(p.base[it.id])}${hmap[it.id]!==undefined?`<span class="tag-honne">本音${letters[hmap[it.id]]}に関係</span>`:""}</td></tr>`).join("")}
-    </table></div>`;
-}
-
-/* ===== 演じながら採点 ===== */
-function calc(){
-  const sc = getScore(), N = BASE_ITEMS.length;
-  const baseOk = BASE_ITEMS.filter(it=>sc.base[it.id]).length;
-  const hv = sc.honne, allDeep = hv.every(v=>v===2), deepCount = hv.filter(v=>v===2).length;
-  let grade;
-  if(allDeep && baseOk===N) grade=5;
-  else if(allDeep && baseOk>=15) grade=4;
-  else if(deepCount*2>=hv.length && baseOk>=11) grade=3;
-  else if(deepCount>=1 || baseOk>=11) grade=2;
-  else grade=1;
-  return {baseOk, grade, pass:grade>=4, scored:hv.every(v=>v!==null)};
-}
-function renderScore(){
-  const p = pat(), sc = getScore(), hmap = p.honneOf||{};
-  $("#p-score").innerHTML = `
-    <div class="warn">この画面は営業役に見せないでください（お客様役のスマホで表示）</div>
-    <h2>練習${p.no}：${esc(p.title)}</h2>
-    <p class="lead">この画面を見ながら田中一郎さんを演じ、聞かれた項目をその場でタップします。本音は、灰色の答えを浅く聞かれたときに、オレンジの答えを深掘りされたときに話します。</p>
-    <div class="role" style="margin-bottom:6px"><div class="r1">${esc(p.actor)}</div><div class="r2">演じ方：${esc(p.personality)}</div></div>
-
-    <h3>本音を引き出せたか</h3>
-    ${p.honne.map((h,i)=>`
-      <div class="hscore"><div class="hn">本音${letters[i]}：${esc(h.title)}</div>
-        <div class="mini"><span class="trig-label">深い答えを話すきっかけ：</span>${h.triggers.map(t=>esc(t)).join(" ／ ")}</div>
-        <div class="ladder" style="margin-bottom:12px">
-          <div class="step s1"><div class="sl">浅く聞かれたら</div><div class="say">${esc(h.shallow)}</div></div>
-          <div class="step s2" style="margin-top:6px"><div class="sl">深掘りされたら</div><div class="say">${esc(h.deep)}</div></div>
-        </div>
-        ${h.note?`<p class="note" style="margin:0 0 10px">${esc(h.note)}</p>`:""}
-        <div class="seg" data-i="${i}">
-          <button type="button" class="v2 ${sc.honne[i]===2?'on':''}" data-v="2">◎ 深掘りして引き出せた</button>
-          <button type="button" class="v1 ${sc.honne[i]===1?'on':''}" data-v="1">△ 浅い答えで止まった</button>
-          <button type="button" class="v0 ${sc.honne[i]===0?'on':''}" data-v="0">× 聞けなかった</button>
-        </div></div>`).join("")}
-
-    <h3>基本18項目（聞かれたら答えを話し、聞けた項目をタップ）</h3>
-    <div class="check-list">
-      ${BASE_ITEMS.map(it=>`<button type="button" class="chk" data-id="${it.id}" aria-pressed="${!!sc.base[it.id]}"><span class="mk">${sc.base[it.id]?"✓":""}</span><span class="txt"><span class="lbl">${esc(it.label)}${hmap[it.id]!==undefined?`<span class="tag-honne">本音${letters[hmap[it.id]]}に関係</span>`:""}</span><span class="ans">${esc(p.base[it.id])}</span></span></button>`).join("")}
-    </div>
-
-    <div id="resultBox"></div>
-
-    <h3>振り返り</h3>
-    <div style="display:grid;gap:12px">
-      <div><label class="f" for="fGood">良かった点</label><textarea id="fGood">${esc(sc.good)}</textarea></div>
-      <div><label class="f" for="fFix">直す点（1つに絞る）</label><textarea id="fFix">${esc(sc.fix)}</textarea></div>
-    </div>
-    <div class="btn-row">
-      <button type="button" class="btn main" id="btnCopy">Chatwork用にコピー</button>
-      <button type="button" class="btn sub" id="btnClear">採点をやり直す</button>
-    </div>`;
-
-  document.querySelectorAll(".seg").forEach(seg=>{
-    seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ sc.honne[+seg.dataset.i]=+b.dataset.v; renderScore(); });
-  });
-  document.querySelectorAll(".chk").forEach(b=>b.onclick=()=>{ sc.base[b.dataset.id]=!sc.base[b.dataset.id]; renderScore(); });
-  $("#fGood").oninput=e=>sc.good=e.target.value;
-  $("#fFix").oninput=e=>sc.fix=e.target.value;
-  $("#btnCopy").onclick=copyResult;
-  $("#btnClear").onclick=()=>{ if(confirm("このプロフィールの採点と振り返りを消します。よろしいですか？")){ delete scores[curNo]; renderScore(); } };
-  renderResult();
-}
-function renderResult(){
-  const r = calc();
-  if(!r.scored){
-    $("#resultBox").innerHTML = `<div class="box" style="margin-top:24px">本音をすべて ◎ △ × のどれかに付けると、判定が表示されます。（基本項目：<b>${r.baseOk}</b> / ${BASE_ITEMS.length}）</div>`;
-    return;
-  }
-  $("#resultBox").innerHTML = `
-    <div class="result ${r.pass?'pass':'fail'}">
-      <div class="verdict">${r.pass?"合格":"不合格"}</div>
-      <div class="grade">5段階評価 <em>${r.grade}</em></div>
-      <div class="detail">基本項目 <b>${r.baseOk}</b> / ${BASE_ITEMS.length}（合格は15以上）・本音 ◎ <b>${getScore().honne.filter(v=>v===2).length}</b> / ${pat().honne.length}（合格はすべて ◎）</div>
-    </div>`;
-}
-function copyResult(){
-  const r = calc();
-  if(!r.scored){ toast("本音の採点（◎△×）をすべて付けてください"); return; }
-  const p = pat(), sc = getScore(), mark = {2:"◎",1:"△",0:"×"};
-  const missed = BASE_ITEMS.filter(it=>!sc.base[it.id]).map(it=>it.label);
-  const txt = [
-    "【ヒアリング自主練習の報告】",
-    "実施日："+today(),
-    "営業役："+roles.sales+"　お客様役："+roles.cust,
-    "練習"+p.no+"："+p.title,
-    "判定："+(r.pass?"合格":"不合格")+"（5段階評価："+r.grade+"）",
-    "本音："+p.honne.map((h,i)=>"本音"+letters[i]+mark[sc.honne[i]]).join(" "),
-    "基本項目："+r.baseOk+"/"+BASE_ITEMS.length,
-    "聞けなかった項目："+(missed.length?missed.join("、"):"なし"),
-    "",
-    "■良かった点", sc.good||"（未記入）",
-    "■直す点", sc.fix||"（未記入）"
-  ].join("\n");
-  const done=()=>toast("コピーしました。Chatworkに貼り付けてください");
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
-  } else fallbackCopy(txt,done);
-}
-function fallbackCopy(t,cb){
-  const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
-  document.body.appendChild(ta); ta.select();
-  try{document.execCommand("copy"); cb();}catch(e){toast("コピーできませんでした");}
-  ta.remove();
-}
-let toastT;
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2800);}
-
-/* ===== タブ ===== */
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));
-  document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("on",x.id==="p-"+t.dataset.tab));
-});
-
-/* ===== タイマー ===== */
-const PHASES=[{label:"ヒアリング 10分",sec:600},{label:"振り返り 5分",sec:300}];
-let ph=0, left=600, tick=null;
-function drawTimer(){
-  const m=Math.floor(left/60), s=left%60;
-  $("#tClock").textContent=m+":"+String(s).padStart(2,"0");
-  $("#tClock").classList.toggle("fb",ph===1);
-  $("#tPhase").textContent=left===0&&ph===1?"終了":PHASES[ph].label;
-  $("#tStart").textContent=tick?"一時停止":"スタート";
-}
-function beep(){
-  try{const c=new (window.AudioContext||window.webkitAudioContext)();
-    [0,0.35,0.7].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0.25,c.currentTime+d);o.start(c.currentTime+d);o.stop(c.currentTime+d+0.22);});
-  }catch(e){}
-}
-$("#tStart").onclick=()=>{
-  if(tick){clearInterval(tick);tick=null;drawTimer();return;}
-  if(left===0&&ph===1)return;
-  tick=setInterval(()=>{
-    left--;
-    if(left<=0){ beep(); if(ph===0){ph=1;left=PHASES[1].sec;} else {left=0;clearInterval(tick);tick=null;} }
-    drawTimer();
-  },1000);
-  drawTimer();
-};
-$("#tReset").onclick=()=>{clearInterval(tick);tick=null;ph=0;left=PHASES[0].sec;drawTimer();};
-
-/* ===== 深掘りドリル ===== */
 const DRILLS = [
  {q:"「今のアパート、冬がすごく寒いんです」",
   m1:"「寒いのはつらいですよね。具体的には、どんなときに寒いと感じますか？」",
@@ -950,90 +732,893 @@ const DRILLS = [
   r2:"「正直、自分たちがいくらまで買えるのか分からなくて。それが分からないと動けないなって」",
   sum:"「ということは、物件の資料より先に、ご自身がいくらまで買えるのかを知りたいということですね」"}
 ];
-const shuffle = a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
-let dOrder = shuffle(DRILLS.map((_,i)=>i));
-let dPos = 0;
-let dr = null;
-const dStats = {count:0, emp:0, dig:0, sum:0};
-function newDrill(){ dr = {stage:0, emp:[false,false,false], dig:0, sum:null, done:false}; }
-newDrill();
-function curDrill(){ return DRILLS[dOrder[dPos % dOrder.length]]; }
+/* ===== 工務：倉庫・ガレージのヒアリング項目 ===== */
+const WH_ITEMS = [
+  {id:"who",      label:"お客様（個人・法人）と、決める人"},
+  {id:"use",      label:"使い道（何をしまう・中で何をする）"},
+  {id:"items",    label:"しまう物・車や機械の種類と台数"},
+  {id:"site",     label:"建てる場所（敷地の広さ・状況）"},
+  {id:"size",     label:"希望の広さ・高さ"},
+  {id:"shutter",  label:"出入口（シャッター・扉）の希望"},
+  {id:"utility",  label:"電気・水道の要否"},
+  {id:"people",   label:"中で過ごす人・時間（トイレ・休憩・事務）"},
+  {id:"winter",   label:"冬・雪・結露への備え"},
+  {id:"security", label:"防犯"},
+  {id:"future",   label:"将来の使い道・広げる予定"},
+  {id:"budget",   label:"予算（総額・お金の用意の仕方）"},
+  {id:"timing",   label:"完成希望の時期と理由"},
+  {id:"trigger",  label:"建てようと思ったきっかけ"},
+  {id:"current",  label:"今の困りごと（今どこに置いているか）"}
+];
+/* ===== 工務：リノベ打ち合わせのヒアリング項目 ===== */
+const RN_ITEMS = [
+  {id:"family",    label:"家族構成と年齢"},
+  {id:"house",     label:"建物（築年数・構造・広さ）"},
+  {id:"trigger",   label:"リノベを考えたきっかけ"},
+  {id:"target",    label:"直したい場所"},
+  {id:"scene",     label:"困っている具体的な場面"},
+  {id:"lifestyle", label:"家族の生活時間・家で過ごす人"},
+  {id:"priority",  label:"一番大事にしたいこと"},
+  {id:"compromise",label:"妥協できること"},
+  {id:"future",    label:"10年後の暮らし（家族の変化）"},
+  {id:"budget",    label:"予算（総額・お金の用意の仕方）"},
+  {id:"timing",    label:"工事の時期と理由"},
+  {id:"live",      label:"住みながら工事か・仮住まいか"},
+  {id:"decider",   label:"決める人・相談する人"},
+  {id:"past",      label:"これまでの修繕・不具合"}
+];
 
+const K_PATTERNS = [
+{
+  no:1, tag:"倉庫1", items:WH_ITEMS, title:"物置がほしい（実は退職後の作業場）", theme:"表向きの使い道の裏にある、本当の使い道を聞けるか",
+  actor:"田中一郎さん（63歳・個人）として演じます。奥様のことは「妻は〜」と代わりに話します。",
+  personality:"穏やかで「物置でいい」と控えめ。趣味の話を振られると、うれしそうに話し出します。",
+  sales:{who:"田中一郎様（60代・個人）", src:"自社サイトから問い合わせ", rows:[["場所","富山市内の自宅の敷地内（庭の一角）"],["ご相談内容","物置を建てたい"]], budget:null},
+  base:{
+    who:"本人（63歳）。今年3月に定年退職し、今は週3日の嘱託勤務。決めるのは自分だが、妻にも相談する",
+    use:"「物置です。庭の道具とか、タイヤとか」（→本音A）",
+    items:"冬タイヤ2台分、草刈り機、除雪機、工具（→本音A：木工の機械も）",
+    site:"自宅の庭の一角。空いているのは6m×5mくらい",
+    size:"「小さくていいです」（→本音A）",
+    shutter:"「普通の扉で」。除雪機が出し入れできれば",
+    utility:"「電気は…あれば便利かな」（→本音A）",
+    people:"「物置なので、人はいません」（→本音A）",
+    winter:"除雪機をすぐ出したい。屋根の雪が隣の家に落ちないか心配",
+    security:"特に気にしていない",
+    future:"「特に考えていません」",
+    budget:"「退職金から出すので、200〜300万円くらいなら」",
+    timing:"「春までに」",
+    trigger:"「物が増えて、カーポートに置ききれなくなったので」",
+    current:"カーポートの隅に物を積んでいて、妻に邪魔だと言われる"
+  },
+  honneOf:{use:0, items:0, size:0, utility:0, people:0},
+  honne:[
+    {title:"本当は木工の作業場にしたい（電気・冬も使う・トイレ）", why:"退職後の夢は木工。機械を使うので電気と照明が必要。冬も作業したいし、木くずのまま家のトイレに行くと妻に怒られる。",
+     triggers:["「物置のほかに、中で何かされる予定はありますか？」","「退職後は、どんなふうに過ごされていますか？」","「ご趣味は何ですか？」","「電気があると便利というのは、どんなときですか？」"],
+     shallow:"「物置です。庭の道具とか、タイヤとか」",
+     deep:"「実は…退職したら木工をやりたくて。椅子や棚を作るのが夢なんです。電動のこぎりなんかも使いたいので、コンセントと明るい照明は欲しいですね。冬も作業したいし、木くずだらけで家のトイレに行くと妻に怒られるので、できれば中にトイレもあったら…」",
+     note:"◎は、作業場として使うこと（機械・電気）と、冬も使うこと・トイレの希望まで確認できた場合です。"},
+    {title:"奥様には「物置」としか言っていない（反対と音が心配）", why:"趣味にお金をかけると言うと反対されそう。機械の音で、妻や近所に迷惑をかけないかも心配。",
+     triggers:["「奥様はどうお考えですか？」","「ご家族は、作業場のことをご存じですか？」","「ご近所やご家族で、気になることはありますか？」"],
+     shallow:"「妻も物置が欲しいと言ってます」",
+     deep:"「妻には、まだ物置としか言っていないんです。趣味にお金をかけると言うと反対されそうで…。機械の音で、近所や妻に迷惑をかけないかも心配です」"}
+  ],
+  proposal:{
+    keys:["作業場として使える電気（コンセント・照明）を提案した","冬も使えるように、断熱や暖房の準備を提案した","倉庫の中のトイレを提案した","音への配慮や、奥様への説明の仕方まで提案した"],
+    model:["「物置」ではなく「作業場付きの倉庫」として、作業スペースと収納スペースを分けた使い方を提案する",
+           "機械が使えるコンセントと、手元が明るい照明を提案する",
+           "冬も作業できるよう、断熱と暖房の準備を提案する（結露で工具がさびるのも防げる）",
+           "倉庫の中のトイレを提案し、「木くずのまま家に入らなくて済みます」と、奥様にも喜ばれる点を伝える",
+           "音が響きにくい置き場所や作りを提案し、奥様に説明するための完成イメージや費用の内訳を一緒に用意する",
+           "注意点：電気工事やトイレを付けると費用と工期が増えるので、優先順位を一緒に決める"]
+  }
+},
+{
+  no:2, tag:"倉庫2", items:WH_ITEMS, title:"整備工場の作業棟を増やしたい（法人）", theme:"設備の話の奥にある「人」の課題まで聞けるか",
+  actor:"有限会社田中自動車の社長、田中一郎さん（52歳）として演じます。",
+  personality:"職人気質で、話は設備のことが中心。人の話は、聞かれないとしません。",
+  sales:{who:"有限会社田中自動車（自動車整備工場）　社長 田中一郎様", src:"取引先からの紹介", rows:[["場所","富山市内の自社工場の隣の空き地（自社所有）"],["ご相談内容","整備用の作業棟を増やしたい"]], budget:null},
+  base:{
+    who:"社長本人（52歳）。従業員は整備士5人・事務1人。決めるのは社長だが、お金のことは経理担当の妻（専務）と相談する",
+    use:"車検・整備の作業スペース。リフトを1基増やしたい",
+    items:"乗用車・軽トラック。リフト1基、タイヤチェンジャーなどの機械",
+    site:"工場の隣の自社の空き地。15m×10mくらい",
+    size:"車2台が並んで作業できる広さ。リフトで車を上げられる高さ",
+    shutter:"車が出入りできる大きいシャッター。「電動がいいかな」",
+    utility:"機械用の電気は必要。水は洗車に使うかも",
+    people:"「作業する場所なので…」（→本音A）",
+    winter:"冬は寒くて作業がつらい。冬はタイヤ交換で一番忙しい",
+    security:"工具やお客様の車を置くので、防犯は大事（鍵・防犯カメラ）",
+    future:"「今のところは」（→本音A）",
+    budget:"「銀行から借りるつもり。まずは見積もりを見てから」",
+    timing:"「秋のタイヤ交換シーズン（10月）までに使いたい」",
+    trigger:"「車検の台数が増えて、今の工場では回らない」",
+    current:"外で作業することもあり、雨や雪の日は作業が止まる。お客様を待たせる場所がない（→本音B）"
+  },
+  honneOf:{people:0, future:0, current:1},
+  honne:[
+    {title:"若い整備士を採用したい（トイレ・休憩スペースが必要）", why:"人手不足。今の工場は休憩する場所もトイレも古く、若い人が来てくれない。女性の整備士も増えている。",
+     triggers:["「何人で作業される予定ですか？」","「人手は足りていますか？」","「従業員の方は、どこで休憩されていますか？」","「今後、人を増やすご予定は？」"],
+     shallow:"「作業する場所なので…」",
+     deep:"「実は、人が足りなくて若い整備士を採りたいんです。でも今の工場は休憩するところもトイレも古くて、若い子が来てくれない。女性の整備士も増えてるので、きれいなトイレと休憩スペースがあったら、募集にも書けるなと」"},
+    {title:"お客様の受付・待合を兼ねた事務スペースがほしい", why:"今の事務所が狭く、車検の受付に来たお客様を立たせたまま。専務の事務仕事もそこでしたい。",
+     triggers:["「お客様は、どこで待たれていますか？」","「事務のお仕事は、どこでされていますか？」","「お客様からの声で多いことは？」"],
+     shallow:"「事務所は別にあるので」",
+     deep:"「今の事務所は狭くて、車検の受付をするお客様を立たせたままなんです。作業が見える待合スペースがあれば、お客様も安心するし、妻（専務）の事務仕事もそこでできるんですけどね」"}
+  ],
+  proposal:{
+    keys:["きれいなトイレ（男女で使いやすいもの）を提案した","従業員の休憩スペースを提案した","受付・待合を兼ねた簡易な事務スペースを提案した","冬の作業環境と、10月に間に合う工程を提案した"],
+    model:["作業スペースと、トイレ・休憩・事務のスペースを1棟にまとめた提案をする",
+           "「若い整備士を採用するための建物」として、きれいなトイレと休憩スペースを提案する（求人にも書ける強みになる）",
+           "作業の様子が見える、受付・待合を兼ねた事務スペースを提案する",
+           "電動シャッター、機械用の電気、防犯（鍵・カメラ）を提案する",
+           "10月のタイヤ交換シーズンに間に合うよう、逆算した工程を示す",
+           "注意点：設備を増やすと費用と工期が増えるので、銀行に出す見積もりは早めに用意する"]
+  }
+},
+{
+  no:3, tag:"倉庫3", items:WH_ITEMS, title:"古い農業倉庫を建て替えたい", theme:"家族の世代交代と体の負担まで聞けるか",
+  actor:"米農家の田中一郎さん（68歳）として演じます。息子さんのことは「息子は〜」と代わりに話します。",
+  personality:"口数が少ない昔ながらの農家。息子さんの話になると少し照れます。",
+  sales:{who:"田中一郎様（60代・米農家）", src:"知り合いの農家からの紹介", rows:[["場所","富山市郊外の自宅の敷地内（古い倉庫がある場所）"],["ご相談内容","古い農業倉庫を建て替えたい"]], budget:null},
+  base:{
+    who:"本人（68歳）。妻65歳、息子38歳（会社員）。決めるのは本人だが、息子にも相談したい",
+    use:"農機具と米の保管、乾燥・もみすりの作業",
+    items:"トラクター、田植え機、コンバイン、乾燥機、軽トラック",
+    site:"自宅の敷地内。今の古い倉庫（築45年）を壊して、同じ場所に建てたい",
+    size:"「今と同じくらい」（10m×12mくらい）。コンバインが入る高さ（→本音A）",
+    shutter:"大きい機械が入るシャッター",
+    utility:"乾燥機用の電気が必要。水は機械を洗うのに使う",
+    people:"秋は朝から晩まで中で作業する（→本音B）",
+    winter:"屋根の雪下ろしがつらい。古い倉庫は雪で傾いてきた",
+    security:"最近、近所で農機具の盗難があったので心配",
+    future:"「まあ、わしが元気なうちは」（→本音A）",
+    budget:"「貯金で。使える補助があれば使いたい」",
+    timing:"「来年の稲刈り（9月）までに」",
+    trigger:"「古い倉庫が雪で傾いてきて、危ないので」",
+    current:"古い倉庫は暗くて、雨もりもある"
+  },
+  honneOf:{size:0, future:0, people:1},
+  honne:[
+    {title:"息子さんが2年後に継ぐ予定（規模を広げたい）", why:"息子が会社を辞めて継ぐことになった。近所の田んぼも借りて広げたいと言っており、機械も大きくなるかもしれない。",
+     triggers:["「農業は、この先どなたが続けられるんですか？」","「後継ぎの方はいらっしゃいますか？」","「10年後、田んぼはどうなっていそうですか？」"],
+     shallow:"「まあ、わしが元気なうちは」",
+     deep:"「実は、息子が2年後に会社を辞めて継いでくれることになったんです。近所の田んぼも借りて広げたいと言っているので、機械ももっと大きくなるかもしれん。今と同じ大きさでいいのか、迷っとるんです」"},
+    {title:"体がきつい（作業中のトイレ）・息子さんの事務スペース", why:"腰と膝が痛く、作業中に家までトイレに戻るのがつらい。息子は米を直接売りたいので、伝票やパソコン作業の場所が欲しい。",
+     triggers:["「作業中に困ることはありますか？」","「お体の調子はいかがですか？」","「休憩やお手洗いは、どうされていますか？」"],
+     shallow:"「秋は朝から晩まで作業です」",
+     deep:"「最近、腰と膝が痛くてね。作業中にトイレに行くのに、家まで戻るのがしんどいんです。息子は、お客さんに米を直接売りたいと言っていて、伝票やパソコンの仕事をする場所も欲しいらしい」"}
+  ],
+  proposal:{
+    keys:["息子さんの代を見すえて、広さや高さに余裕を持たせる提案をした","倉庫の中のトイレを提案した","休憩と、伝票・パソコン作業ができる事務スペースを提案した","雪と盗難への対策を提案した"],
+    model:["「息子さんの代まで使える倉庫」として、将来の大きな機械も入る広さ・高さを提案する（決める前に、息子さんにも話を聞く場を提案する）",
+           "倉庫の中のトイレを提案し、お父様の体の負担を減らせることを伝える",
+           "休憩と、伝票やパソコン作業ができる簡易な事務スペースを提案する（直接販売の準備にもなる）",
+           "雪に強い屋根、電動シャッター、盗難対策（鍵・センサーライト・カメラ）を提案する",
+           "注意点：広くするほど費用が上がるので、「今必要な広さ」と「将来の広さ」を分けて考える案も示す。補助制度は使えるかどうかを確認すると伝え、約束はしない"]
+  }
+},
+{
+  no:4, tag:"倉庫4", items:WH_ITEMS, title:"ネット通販の在庫倉庫がほしい（法人）", theme:"事業の伸びと、働く人の環境まで聞けるか",
+  actor:"株式会社タナカ商店の社長、田中一郎さん（41歳）として演じます。",
+  personality:"テンポが早く、数字で話します。働く人の話は、聞かれないと出しません。",
+  sales:{who:"株式会社タナカ商店（ネット通販）　社長 田中一郎様", src:"自社サイトから問い合わせ", rows:[["場所","富山市内の購入予定の土地（約100坪）"],["ご相談内容","商品の在庫を置く倉庫を建てたい"]], budget:null},
+  base:{
+    who:"社長本人。妻が副社長。社員2人、パート3人",
+    use:"「在庫置き場です」（→本音A）",
+    items:"段ボール箱の商品（雑貨・食品）。棚に並べて保管",
+    site:"購入予定の土地、約100坪。トラックが入れる道路に面している",
+    size:"「とりあえず50坪くらい」（→本音B）",
+    shutter:"トラックを横付けできる大きいシャッター",
+    utility:"「照明くらいで」（→本音A）",
+    people:"「倉庫なので…」（→本音A）",
+    winter:"食品もあるので、夏の暑さと冬の結露が心配",
+    security:"在庫があるので防犯カメラは必要",
+    future:"（→本音B）",
+    budget:"「銀行と相談中。できるだけ抑えたい」",
+    timing:"「年末の繁忙期（11月）までに」",
+    trigger:"「売上が伸びて、今の貸し倉庫に入りきらない」",
+    current:"貸し倉庫2か所に分けて置いていて、行き来が大変"
+  },
+  honneOf:{use:0, utility:0, people:0, size:1, future:1},
+  honne:[
+    {title:"出荷作業もここでやりたい（毎日4〜5人が働く）", why:"今は自宅のガレージで梱包している。ここで出荷までやると、パートさんが毎日働くことになる。",
+     triggers:["「倉庫では、どんな作業をされますか？」","「出荷作業は、今どこでされていますか？」","「毎日、何人がそこで働きますか？」"],
+     shallow:"「在庫置き場です」",
+     deep:"「本当は、出荷作業も全部ここでやりたいんです。今は自宅のガレージで梱包していて、パートさんにも申し訳なくて。毎日4〜5人が働くことになるので、トイレや休憩するところ、パソコンで注文を処理する事務スペースも要りますね」"},
+    {title:"3年で売上を倍にする計画（後から増やしたい）", why:"50坪ではいずれ足りなくなる。土地は100坪あるので、増築できるようにしておきたい。",
+     triggers:["「今後の売上の見込みは？」","「数年後も、その広さで足りそうですか？」","「土地の残りは、どう使う予定ですか？」"],
+     shallow:"「とりあえず50坪くらいで」",
+     deep:"「3年で売上を倍にする計画なんです。そうなると50坪じゃ足りなくなる。土地は100坪あるので、後から増やせるようにしておきたいんですが、そういうことってできるんですか？」"}
+  ],
+  proposal:{
+    keys:["保管・梱包・出荷の流れに沿った使い方を提案した","パートさん用のトイレ・休憩スペースを提案した","注文処理ができる簡易な事務スペースを提案した","後から増やしやすい配置を提案した"],
+    model:["「保管だけの倉庫」ではなく「出荷の拠点」として、保管・梱包・出荷の流れに沿った配置を提案する",
+           "毎日働くパートさんのために、トイレと休憩スペースを提案する（人を集めやすくなる）",
+           "注文処理ができる簡易な事務スペースを提案する",
+           "食品の品質と働く人のために、暑さ・結露への対策を提案する",
+           "100坪の土地の中で、将来増やしやすい位置に建てる配置を提案する",
+           "注意点：増築ができるかどうかや条件は、土地や建物の決まりで変わるので、事前にきちんと確認すると伝える"]
+  }
+},
+{
+  no:5, tag:"リノベ1", items:RN_ITEMS, title:"キッチンを新しくしたい（実は親の介護の準備）", theme:"直したい場所の奥にある、家族の事情を聞けるか",
+  actor:"田中一郎さん（55歳）として演じます。奥様やお母様のことは「妻は〜」「母は〜」と代わりに話します。",
+  personality:"明るく話しますが、お母様の話になると少し声が小さくなります。",
+  sales:{who:"田中一郎様（50代・ご夫婦）", src:"ショールームのイベントに来場", rows:[["建物","富山市内の自宅（築30年の木造2階建て）"],["ご相談内容","キッチンを新しくしたい"]], budget:null},
+  base:{
+    family:"本人55歳、妻53歳。子供2人は独立。近くに母（82歳）が一人暮らし（→本音A）",
+    house:"築30年の木造2階建て。寝室は2階",
+    trigger:"「キッチンが古くなったので」（→本音A）",
+    target:"「キッチンです」（→本音A）",
+    scene:"「収納が少なくて使いにくい」",
+    lifestyle:"夫婦とも働いていて、日中は家に誰もいない（→本音B）",
+    priority:"「使いやすいキッチン」（→本音B）",
+    compromise:"「見た目は普通でいい」",
+    future:"「特に…」（→本音A）",
+    budget:"「退職金も見えてきたので、300万円くらいまでなら」",
+    timing:"「半年以内に」",
+    live:"住みながら工事したい",
+    decider:"夫婦で決める。妻の意見が強い",
+    past:"10年前に屋根を塗り直した。お風呂は古いまま"
+  },
+  honneOf:{family:0, trigger:0, target:0, future:0, lifestyle:1, priority:1},
+  honne:[
+    {title:"1年以内にお母様（82歳）を引き取る予定", why:"一人暮らしの母に物忘れが増えてきた。引き取ったら1階で過ごすことになるので、本当は家全体の見直しが必要。",
+     triggers:["「ご家族の、これからのご予定は？」","「ご両親はお近くですか？」","「10年後、このお家にはどなたが住んでいますか？」"],
+     shallow:"「キッチンが古くなったので」",
+     deep:"「実は、近くで一人暮らしをしている母が82歳で、最近物忘れも増えてきて…。1年以内には引き取ろうと妻と話しているんです。母が来たら1階で過ごすことになるので、本当は家全体を見直さないといけないのかなと」"},
+    {title:"奥様が仕事を減らして世話をする（料理しながら様子を見たい）", why:"母が来たら妻が仕事を減らす予定。料理しながら母の様子が見えると安心だと妻が言っている。",
+     triggers:["「キッチンで一番長く過ごすのは、どなたですか？」","「お母様が来られたら、毎日の暮らしはどう変わりそうですか？」","「奥様の一番の心配ごとは？」"],
+     shallow:"「使いやすいキッチンがいいです」",
+     deep:"「母が来たら、妻が仕事を減らして世話をすることになると思います。妻は、料理しながら母の様子が見えたら安心だと言っていました」"}
+  ],
+  proposal:{
+    keys:["1階にお母様の部屋をつくる提案をした","トイレ・段差・お風呂など、介護に備える提案をした","キッチンからお母様の様子が見える配置を提案した","優先順位をつけた段階的な案を示した"],
+    model:["キッチンだけでなく、「お母様を迎えるための1階の見直し」として提案する",
+           "1階にお母様の部屋、その近くにトイレ、段差の解消や手すりを提案する",
+           "キッチンから、お母様の部屋やリビングの様子が見える配置を提案し、奥様の安心につなげる",
+           "古いままのお風呂も、寒さや転びやすさの心配がないか一緒に確認する",
+           "予算に合わせて「今すぐやること」「お母様が来る前にやること」に分けた段階的な案を示す",
+           "注意点：介護の住宅改修に使える制度には条件があるので、使えるかどうかはケアマネジャーなどに確認するよう伝える"]
+  }
+},
+{
+  no:6, tag:"リノベ2", items:RN_ITEMS, title:"お風呂だけ直したい（実は冬の寒さが心配）", theme:"不具合の話から、家族の安全への不安を聞けるか",
+  actor:"田中一郎さん（48歳）として演じます。同居のお父様や奥様のことは代わりに話します。",
+  personality:"予算を気にして「とりあえずお風呂だけ」と控えめです。",
+  sales:{who:"田中一郎様（40代・ご家族5人、お父様と同居）", src:"チラシを見て電話", rows:[["建物","富山市内の自宅（築35年の木造2階建て）"],["ご相談内容","お風呂だけリフォームしたい"]], budget:"「お風呂だけなので100万円くらい」"},
+  base:{
+    family:"本人48歳、妻46歳、長男15歳、長女12歳、父75歳と同居",
+    house:"築35年の木造2階建て。父の代に建てた家",
+    trigger:"「お風呂のタイルが割れてきたので」（→本音A）",
+    target:"「とりあえずお風呂だけ」（→本音B）",
+    scene:"「タイルが割れて、掃除してもカビが取れない」",
+    lifestyle:"父は日中家にいる。冬は父が一番最初にお風呂に入る（→本音A）",
+    priority:"「掃除が楽なこと」（→本音A）",
+    compromise:"「見た目にはこだわらない」",
+    future:"子供2人は、いずれ県外に出るかもしれない",
+    budget:"「お風呂だけなので100万円くらい」（→本音B）",
+    timing:"「冬になる前に」（→本音A）",
+    live:"住みながら工事",
+    decider:"本人。父の家なので父にも話す",
+    past:"窓は建てたときのまま。冬は家中が寒い（→本音B）"
+  },
+  honneOf:{trigger:0, lifestyle:0, priority:0, timing:0, target:1, budget:1, past:1},
+  honne:[
+    {title:"お父様が去年の冬、脱衣所で倒れた", why:"救急車で運ばれ、医師に寒さのせいかもと言われた。今年の冬が来る前に寒さを何とかしたい。",
+     triggers:["「冬になる前に、というのは何か理由がありますか？」","「冬のお風呂で困ることは？」","「お風呂には、どなたが最初に入りますか？」"],
+     shallow:"「タイルが割れてきたので、とりあえずお風呂だけ」",
+     deep:"「実は去年の冬、父が脱衣所で倒れたんです。救急車で運ばれて、お医者さんには寒さのせいかもと言われました。だから本当は、今年の冬が来る前に寒さを何とかしたいんです」"},
+    {title:"本当は家全体が寒い（お金が心配で言い出せない）", why:"窓は建てたときのまま。全部やると高いと思って言い出せない。100万円はネットでお風呂の値段を見て決めた。",
+     triggers:["「家の中で、ほかに寒いところはありますか？」","「本当は直したいけど、あきらめているところは？」","「100万円というご予算は、どうやって決めましたか？」"],
+     shallow:"「お風呂だけなので、100万円くらいで」",
+     deep:"「正直、家中寒いんです。窓も建てたときのままで。でも全部やったらすごくお金がかかると思って、言い出せなかったんです。100万円は、ネットでお風呂の値段を見て決めました」"}
+  ],
+  proposal:{
+    keys:["お風呂と一緒に、脱衣所の寒さ対策を提案した","窓や断熱など、家の寒さへの対策を提案した","費用を抑える工夫（優先順位・使える制度の確認）を示した","冬までに間に合う工程を示した"],
+    model:["「タイルの補修」ではなく「お父様が冬に安心して入れるお風呂」として提案する",
+           "暖かい浴室にするとともに、脱衣所の暖房・断熱など、お風呂と脱衣所の温度差を小さくする提案をする",
+           "浴室や脱衣所の窓、よく過ごす部屋の窓の断熱など、家の寒さ対策を優先順位つきで示す",
+           "断熱改修などに使える補助制度がある場合があるので、使えるかどうかを確認すると伝える（使えると約束はしない）",
+           "冬が来る前に、まずお風呂と脱衣所を終える工程を示す",
+           "注意点：一度に全部ではなく、「今年やること」「来年以降でよいこと」を分けて示す"]
+  }
+},
+{
+  no:7, tag:"リノベ3", items:RN_ITEMS, title:"中古を買ってフルリノベ（夫婦の希望がばらばら）", theme:"夫婦それぞれの本音と、本当の予算を聞けるか",
+  actor:"田中一郎さん（37歳）として演じます。奥様の意見は「妻は〜と言っていて」と代わりに話します。",
+  personality:"前向きで乗り気。自分の希望（書斎）は遠慮がちに言います。",
+  sales:{who:"田中一郎様（30代・ご夫婦・お子様2人）", src:"ViViの仲介で中古戸建てを購入", rows:[["建物","購入した中古戸建て（築28年の木造2階建て・4LDK）"],["ご相談内容","住む前にフルリノベーションしたい"]], budget:"「リノベは800万円くらい」"},
+  base:{
+    family:"本人37歳、妻35歳、長男8歳、長女5歳",
+    house:"築28年の木造2階建て、4LDK。購入済みで、来月引き渡し",
+    trigger:"「中古を買ったので、住む前にきれいにしたい」",
+    target:"「全体的に。特にキッチンとお風呂」",
+    scene:"今のアパートでは、朝の洗面所の取り合いが大変",
+    lifestyle:"夫は在宅勤務が週2日。妻はパートで夕方に帰宅し、夕方に家事が集中する",
+    priority:"「家族みんなが暮らしやすい家」（→本音A）",
+    compromise:"「子供部屋は、今は1つでもいい」",
+    future:"子供が中学生になったら、部屋を分けたい",
+    budget:"「リノベは800万円くらい」（→本音B）",
+    timing:"「春休みに引っ越したい」",
+    live:"工事が終わってから引っ越す（今はアパート）",
+    decider:"夫婦で決める。間取りは妻、設備は夫が担当と言っている（→本音A）",
+    past:"前の持ち主が10年前にお風呂だけ交換している"
+  },
+  honneOf:{priority:0, decider:0, budget:1},
+  honne:[
+    {title:"夫は書斎、妻は家事動線（まだ話し合えていない）", why:"夫は在宅勤務用の書斎、妻は洗濯から収納まで1か所で済む部屋が欲しい。夫婦でまだ話し合えていない。",
+     triggers:["「ご主人と奥様、それぞれ一番叶えたいことは何ですか？」","「在宅勤務は、どこでされる予定ですか？」","「奥様が毎日一番大変な家事は？」"],
+     shallow:"「家族みんなが暮らしやすい家にしたいです」",
+     deep:"「僕は在宅勤務用に、狭くてもいいので扉の閉まる書斎がほしいんです。でも妻は、洗濯して干して、しまうまでが1か所で済む部屋がほしいと言っていて…。実はまだ二人でちゃんと話し合えていないんです」",
+     note:"◎は、ご主人の書斎と奥様の家事動線の両方と、まだ話し合えていないことを確認できた場合です。"},
+    {title:"800万円はぎりぎり（家具・家電・引っ越し代を考えていない）", why:"購入で貯金をかなり使った。800万円はローンを足してぎりぎりの金額。",
+     triggers:["「800万円は、どのように決められましたか？」","「家具や家電、引っ越しの費用も含めたお考えですか？」","「予算を超えそうなときは、どうされたいですか？」"],
+     shallow:"「リノベは800万円くらいで」",
+     deep:"「購入で貯金をかなり使ってしまって、800万円はローンを足して何とかなる、ぎりぎりの金額なんです。言われてみれば、家具や家電、引っ越しの費用は考えていませんでした…」"}
+  ],
+  proposal:{
+    keys:["書斎と家事動線の両方に応える案を提案した","夫婦で話し合うための材料（2案の比較など）を示した","家具・家電・引っ越し費用も含めた予算の考え方を示した","優先順位をつけて、予算内に収める案を示した"],
+    model:["ご主人の書斎と奥様の家事動線、両方に応える間取りを、2案ほど並べて比べられるように提案する",
+           "例：書斎を小さめにして、その分を洗濯・物干し・収納をまとめた家事室にあてる、など",
+           "夫婦で話し合ってもらうため、それぞれの案の良い点・注意点を一覧にして渡す",
+           "家具・家電・引っ越し費用も含めて、無理のない予算の組み方を一緒に確認する",
+           "「今やること」と「子供部屋を分けるときにやること」を分けて、予算内に収める",
+           "注意点：春休みの引っ越しに間に合う工程を示し、決める期限を伝える"]
+  }
+}
+];
+
+const K_DRILLS = [
+ {q:"「シャッターは電動がいいかな」",
+  m1:"「毎日開け閉めするなら、電動は楽ですよね。開け閉めは1日に何回くらいされますか？」",
+  r1:"「朝と夕方と、あと何回か…10回くらいかな」",
+  m2:"「10回だと手動は大変ですね。今、開け閉めで困っていることはありますか？」",
+  r2:"「冬に雪が積もると重くて、母が開けられないんです」",
+  sum:"「ということは、お母様でも冬に楽に開け閉めできるシャッターがいいということですね」"},
+ {q:"「床はコンクリートでいいです」",
+  m1:"「丈夫で掃除もしやすいですよね。中では、どんなことをされる予定ですか？」",
+  r1:"「車をいじったりもするかな」",
+  m2:"「車いじり、楽しいですよね。どんな作業をされることが多いですか？」",
+  r2:"「オイル交換とか。オイルがこぼれると掃除が大変で」",
+  sum:"「ということは、オイルがこぼれても掃除しやすい床の仕上げが大事ということですね」"},
+ {q:"「とにかく安く建てたいんです」",
+  m1:"「費用は抑えたいですよね。安くしたいと思われるのは、何か理由がありますか？」",
+  r1:"「何年使うか分からないので」",
+  m2:"「何年使うか分からない、というのはどういうことでしょう？」",
+  r2:"「今の土地、5年後には売るかもしれないんです」",
+  sum:"「ということは、5年後に売る可能性も考えて、費用をかけすぎない倉庫がいいということですね」"},
+ {q:"「冬はほとんど使わないと思う」",
+  m1:"「冬は寒いですもんね。冬に使わないのは、何か理由がありますか？」",
+  r1:"「寒くて中にいられないから」",
+  m2:"「寒いとつらいですね。もし冬も使えたら、何をしたいですか？」",
+  r2:"「冬の間に、春に向けて機械の手入れをしておきたいんです」",
+  sum:"「ということは、冬も寒くなく作業できれば、春の準備を前倒しできるということですね」"},
+ {q:"「明かりは最低限で」",
+  m1:"「電気代も気になりますよね。中で過ごすのは、主に何時ごろですか？」",
+  r1:"「仕事終わりの夜が多いです」",
+  m2:"「夜だと手元が見えにくいですよね。夜にどんな作業をされるんですか？」",
+  r2:"「バイクの整備です。細かいネジを落とすと見つからなくて」",
+  sum:"「ということは、夜でも細かい作業ができる明るさが必要なんですね」"},
+ {q:"「トイレは家にあるからいらない」",
+  m1:"「ご自宅が近いと安心ですよね。倉庫からご自宅までは、どのくらい離れていますか？」",
+  r1:"「50mくらいです」",
+  m2:"「50mですね。作業中に家に戻るとき、困ることはありますか？」",
+  r2:"「泥だらけの長靴を毎回脱ぐのが面倒で。妻にも家を汚すなと言われます」",
+  sum:"「ということは、作業着のまま気兼ねなく使えるトイレが近くにあると、ずいぶん楽になるということですね」"},
+ {q:"「事務所は別にあるので」",
+  m1:"「事務所があると安心ですよね。事務所と倉庫は、どのくらい離れていますか？」",
+  r1:"「車で10分くらいです」",
+  m2:"「10分ですね。行き来することで、困っていることはありますか？」",
+  r2:"「伝票を取りに戻るのに1日何往復もしていて、正直むだだなと」",
+  sum:"「ということは、倉庫の中で伝票の仕事が済めば、毎日の往復がなくなるということですね」"},
+ {q:"「将来のことはまだ分からない」",
+  m1:"「先のことは分かりにくいですよね。今の時点で、何か考えていることはありますか？」",
+  r1:"「息子が継ぐかどうか…」",
+  m2:"「息子さんのことが気になるんですね。息子さんは何かおっしゃっていますか？」",
+  r2:"「最近、手伝いに来るようになって、まんざらでもなさそうなんです」",
+  sum:"「ということは、息子さんが継いでも使いやすい倉庫にしておきたいということですね」"},
+ {q:"「隣の家とのことが、ちょっと気になって」",
+  m1:"「ご近所のことは気になりますよね。どんなことが気になっていますか？」",
+  r1:"「音とか…」",
+  m2:"「音ですね。どんな音が出そうですか？」",
+  r2:"「コンプレッサーの音です。前に朝早く使ったら、苦情を言われたことがあって」",
+  sum:"「ということは、ご近所に音が響きにくい置き場所や作りが大事ということですね」"},
+ {q:"「雪がすごく心配なんです」",
+  m1:"「富山の雪は本当に心配ですよね。今までに、雪で困ったことはありますか？」",
+  r1:"「前の物置が、雪でつぶれたんです」",
+  m2:"「それは大変でしたね。中の物はどうなりましたか？」",
+  r2:"「除雪機が下敷きになって、修理に20万円かかりました」",
+  sum:"「ということは、雪で絶対につぶれない丈夫さが、一番大事ということですね」"},
+ {q:"「車を2台入れたい」",
+  m1:"「2台入ると便利ですよね。どんな車ですか？」",
+  r1:"「1台は普段使い、もう1台は趣味の古い車です」",
+  m2:"「趣味の古い車、いいですね。その車で一番気をつかっていることは何ですか？」",
+  r2:"「湿気でさびるのが一番こわいんです。今は外でカバーをかけて置いていて」",
+  sum:"「ということは、大切な車を湿気やさびから守れるガレージがいいということですね」"},
+ {q:"「人を雇う予定はないです」",
+  m1:"「今はご家族で回されているんですね。どなたが作業されているんですか？」",
+  r1:"「私と妻の2人です」",
+  m2:"「お二人で大変ですね。奥様は、どんなお仕事を担当されていますか？」",
+  r2:"「妻は帳簿と電話です。今は軽トラの中でやっていて、夏は暑くてかわいそうで」",
+  sum:"「ということは、奥様が落ち着いて事務作業できる場所が必要なんですね」"},
+ {q:"「水道はいらないかな」",
+  m1:"「使わないなら費用も抑えられますね。中で汚れる作業はありますか？」",
+  r1:"「農機具の泥落としくらい」",
+  m2:"「泥落としは、今どこでされていますか？」",
+  r2:"「外のホースです。冬は凍って使えないので、汚れたまましまってます」",
+  sum:"「ということは、冬でも中で機械を洗える水があると、機械も長持ちするということですね」"},
+ {q:"「防犯は鍵があれば十分」",
+  m1:"「鍵は大事ですよね。中には、どんな物を置かれる予定ですか？」",
+  r1:"「工具とか、発電機とか」",
+  m2:"「高価な物も多いですね。このあたりで、盗難の話を聞いたことはありますか？」",
+  r2:"「去年、近所の倉庫で工具が全部盗まれたらしくて…」",
+  sum:"「ということは、工具や発電機を盗難から守れる防犯対策が必要ということですね」"},
+ {q:"「見積もりだけ先にほしいんですが」",
+  m1:"「まずは金額を知りたいですよね。見積もりを見て、何を判断されたいですか？」",
+  r1:"「銀行に相談するのに使いたくて」",
+  m2:"「銀行に相談されるんですね。いつごろ相談に行かれる予定ですか？」",
+  r2:"「来週です。実は、使いたい補助金の締め切りも近くて焦ってるんです」",
+  sum:"「ということは、来週の銀行相談と締め切りに間に合う見積もりが必要なんですね」"},
+ {q:"「とりあえずお風呂だけ」",
+  m1:"「まずはお風呂からですね。お風呂で一番困っていることは何ですか？」",
+  r1:"「冬が寒いんです」",
+  m2:"「冬のお風呂の寒さはつらいですね。どなたが一番寒さを感じていますか？」",
+  r2:"「母です。脱衣所が寒くて、お風呂に入るのをいやがるんです」",
+  sum:"「ということは、お母様が冬も安心して入れる、暖かいお風呂と脱衣所にしたいということですね」"},
+ {q:"「キッチンは今の場所のままでいい」",
+  m1:"「今の場所に慣れていらっしゃるんですね。キッチンに立っているとき、気になることはありますか？」",
+  r1:"「リビングの子供が見えないこと」",
+  m2:"「お子さんが見えないと気になりますよね。特に気になるのは、どんなときですか？」",
+  r2:"「下の子がまだ2歳で、静かになると何をしているか心配で」",
+  sum:"「ということは、料理しながら小さなお子さんの様子が見えることが大事なんですね」"},
+ {q:"「収納をもっと増やしたい」",
+  m1:"「物が多いと片付かなくて大変ですよね。特に、何がしまいきれないんですか？」",
+  r1:"「子供のスポーツ用品です」",
+  m2:"「スポーツ用品はかさばりますよね。今はどこに置いているんですか？」",
+  r2:"「玄関に置きっぱなしで、泥だらけのまま。お客さんが来ると恥ずかしくて」",
+  sum:"「ということは、玄関の近くに、汚れた道具をそのまましまえる場所がほしいということですね」"},
+ {q:"「壁紙は白でいいです」",
+  m1:"「白は明るくて、どんな家具にも合いますよね。お部屋の雰囲気で、何か理想はありますか？」",
+  r1:"「特にないですけど…前の家は暗かったので」",
+  m2:"「前のお家が暗かったんですね。暗いことで、どんなことが困りましたか？」",
+  r2:"「冬は昼間も電気をつけていて、気分が沈むって妻が言ってました」",
+  sum:"「ということは、冬でも明るく、気持ちよく過ごせる部屋にしたいということですね」"},
+ {q:"「段差をなくしたい」",
+  m1:"「段差はつまずきやすいですよね。どなたのために段差をなくしたいですか？」",
+  r1:"「父です。最近、足が弱くなって」",
+  m2:"「お父様、心配ですね。何かきっかけがあったんですか？」",
+  r2:"「先月、廊下の段差でつまずいて、手首を骨折したんです」",
+  sum:"「ということは、お父様が二度と転ばないように、家の中の段差や手すりをしっかり見直したいということですね」"},
+ {q:"「窓はそのままでいい」",
+  m1:"「窓はまだ使えますもんね。窓のあたりで、困っていることは何かありますか？」",
+  r1:"「冬は結露がひどいくらいかな」",
+  m2:"「結露は毎朝大変ですね。結露で、何か困っていることはありますか？」",
+  r2:"「カーテンにカビが生えて、子供がせきをするようになったんです」",
+  sum:"「ということは、お子さんの健康のためにも、結露とカビを防ぎたいということですね」"},
+ {q:"「子供部屋は今はいらない」",
+  m1:"「今はまだ小さいですもんね。お子さんは今おいくつですか？」",
+  r1:"「上が6歳、下が3歳です」",
+  m2:"「数年後には必要になりそうですね。将来、お部屋はどうされたいですか？」",
+  r2:"「中学生くらいになったら分けたい。そのときに、また工事するのは嫌なんです」",
+  sum:"「ということは、今は広く使えて、将来は大きな工事なしで分けられる部屋がいいということですね」"},
+ {q:"「トイレを2階にもつけたい」",
+  m1:"「2階にもあると便利ですよね。どなたが一番困っていますか？」",
+  r1:"「私です。夜中に何回も起きるので」",
+  m2:"「夜中に1階まで下りるのは大変ですね。何か危ない思いをされたことはありますか？」",
+  r2:"「暗い階段で足を踏み外しそうになったことがあって、こわいんです」",
+  sum:"「ということは、夜中に階段を使わずに済むよう、寝室の近くにトイレがほしいということですね」"},
+ {q:"「外壁はまだいいかな」",
+  m1:"「中を先にしたいですよね。外壁で、何か気になっていることはありますか？」",
+  r1:"「ひびが少しあるくらい」",
+  m2:"「ひびがあるんですね。いつごろから気になっていますか？」",
+  r2:"「2〜3年前から。実は、雨のあとに2階の天井にしみが出ることがあって」",
+  sum:"「ということは、雨水が入っていないか、外壁と天井を先に確認したほうが安心ということですね」"},
+ {q:"「工事中も住みながらがいい」",
+  m1:"「仮住まいは大変ですもんね。住みながらがいいのは、何か理由がありますか？」",
+  r1:"「ペットがいるので」",
+  m2:"「ワンちゃんですか？工事中、ペットのことで心配なことはありますか？」",
+  r2:"「老犬で、知らない人や大きな音がすごく苦手なんです」",
+  sum:"「ということは、ワンちゃんに負担をかけないように、工事の順番や音の出る日を工夫してほしいということですね」"},
+ {q:"「妻に任せてるので」",
+  m1:"「奥様のご意見が大事なんですね。奥様は、どんなことをおっしゃっていますか？」",
+  r1:"「キッチンを広くしたいって」",
+  m2:"「キッチンを広く、ですね。ご主人ご自身は、ほかに気になる場所はありますか？」",
+  r2:"「実は、腰が悪いので、和室の布団の上げ下ろしがつらくて。ベッドにしたいんです」",
+  sum:"「ということは、奥様のキッチンと、ご主人の寝室の見直しの両方が大事ということですね」"},
+ {q:"「予算は決めてないです」",
+  m1:"「まだこれからですよね。工事のお金は、どのように用意される予定ですか？」",
+  r1:"「貯金と、足りなければローンかな」",
+  m2:"「ローンも考えていらっしゃるんですね。月々の返済で、無理のない金額はどのくらいですか？」",
+  r2:"「子供が来年大学なので、正直あまり増やしたくないんです」",
+  sum:"「ということは、来年の大学の費用を考えて、無理のない範囲で優先順位をつけたいということですね」"},
+ {q:"「ネットで見た写真みたいにしたい」",
+  m1:"「すてきな写真を見つけられたんですね。その写真の、どこに一番ひかれましたか？」",
+  r1:"「木の床と、大きな窓です」",
+  m2:"「木の床と大きな窓、いいですね。そういうお部屋で、どんなふうに過ごしたいですか？」",
+  r2:"「休みの日に、家族でゆっくりコーヒーを飲みたいんです。今は物が多くて落ち着かなくて」",
+  sum:"「ということは、家族で落ち着いてくつろげる、すっきりした明るいリビングにしたいということですね」"},
+ {q:"「床がちょっと沈むんです」",
+  m1:"「床が沈むと不安になりますよね。どのあたりの床ですか？」",
+  r1:"「洗面所とお風呂の前です」",
+  m2:"「水回りの近くなんですね。いつごろから沈むようになりましたか？」",
+  r2:"「半年くらい前から。最近、洗面所がかび臭い気もして」",
+  sum:"「ということは、床下で水もれや傷みが起きていないか、まずしっかり確認したいということですね」"},
+ {q:"「親が昔建てた家なので」",
+  m1:"「ご両親が建てられたお家なんですね。思い入れもおありですよね。どんなところを残したいですか？」",
+  r1:"「父が選んだ柱や欄間です」",
+  m2:"「お父様のこだわりなんですね。お父様は今、このお家のことを何かおっしゃっていますか？」",
+  r2:"「父は施設に入っていて、たまに帰ってきたときに『家がきれいになったな』と喜んでほしいんです」",
+  sum:"「ということは、お父様の思い出の柱や欄間を残しながら、喜んでもらえる家にしたいということですね」"}
+];
+
+
+/* ===== 練習の種類 ===== */
+const MODES = {
+  eigyo:{name:"営業", sub:"購入のお客様（田中一郎さん6人）", items:BASE_ITEMS, patterns:PATTERNS, drills:DRILLS},
+  koumu:{name:"工務", sub:"倉庫・ガレージ／リノベ（7人）", items:null, patterns:K_PATTERNS, drills:K_DRILLS}
+};
+PATTERNS.forEach(p=>{ if(!p.tag) p.tag = "練習"+p.no; });
+
+/* ===== 名前（増やすときはここに追加） ===== */
+const STAFF = ["井上","吉田","西島","木下","小山","牛島","山田","山藤","谷崎","坂井","ゲスト","その他"];
+
+const COMMON_RULES = [
+  "聞かれていないことは、自分から話しません。",
+  "浅い質問には「浅い答え」まで。深掘りされたら「深掘りされたときの答え」を話します。",
+  "「はい・いいえ」で答えられる質問には、短く答えます。",
+  "カードにないことを聞かれたら「考えたことないです」「わからないです」と答えます（作り話をしない）。",
+  "ヒアリングの途中で提案や物件の話が始まっても、ヒアリングの部分だけを見ます。"
+];
+const COMMON_PROP = [
+  "本音に応えた提案になっていた（表向きの希望だけで終わっていない）",
+  "提案の根拠を、お客様の言葉で伝えた（「先ほど〇〇とおっしゃったので」）",
+  "予算・時期に合った提案になっていた",
+  "選択肢を2つ以上示した",
+  "良い点だけでなく、注意点も伝えた"
+];
+const letters = ["A","B","C"];
+
+let mode = "eigyo";
+let curNo = 1;
+const roles = {sales:STAFF[0], cust:STAFF[1]};
+const scores = {};
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const M = ()=>MODES[mode];
+const pat = ()=>M().patterns.find(x=>x.no===curNo);
+const itemsOf = p=>p.items || M().items;
+const today = ()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function getScore(){
+  const k = mode+"_"+curNo;
+  if(!scores[k]){
+    const p = pat();
+    scores[k] = {base:{}, honne:p.honne.map(()=>null), good:"", fix:"",
+                 prop:{common:{}, keys:{}, shown:false, good:"", fix:""}};
+  }
+  return scores[k];
+}
+
+/* ===== 練習の種類の切り替え ===== */
+function renderModes(){
+  $("#modes").innerHTML = Object.keys(MODES).map(k=>`
+    <button class="mbtn" type="button" data-m="${k}" aria-pressed="${k===mode}">
+      <b>${MODES[k].name}</b><span>${MODES[k].sub}</span></button>`).join("");
+  document.querySelectorAll(".mbtn").forEach(b=>b.onclick=()=>{
+    if(mode===b.dataset.m) return;
+    mode = b.dataset.m; curNo = M().patterns[0].no; dInit(); renderModes(); renderAll(); renderDrill();
+    if(mode!=="koumu" && $("#tabProp").getAttribute("aria-selected")==="true") selectTab("sales");
+  });
+}
+
+/* ===== 役割 ===== */
+function renderRoles(){
+  $("#rSales").innerHTML = STAFF.map(s=>`<option ${s===roles.sales?"selected":""}>${s}</option>`).join("");
+  $("#rCust").innerHTML  = STAFF.map(s=>`<option ${s===roles.cust?"selected":""}>${s}</option>`).join("");
+  $("#rSales").onchange = e=>roles.sales=e.target.value;
+  $("#rCust").onchange  = e=>roles.cust=e.target.value;
+}
+
+/* ===== プロフィール選択 ===== */
+function renderPicker(){
+  $("#pickerLabel").textContent = mode==="eigyo"
+    ? "練習するプロフィールを選んでください（お客様はすべて「田中一郎さん」です）"
+    : "練習するプロフィールを選んでください（倉庫・ガレージ4人、リノベ3人。お客様はすべて「田中一郎さん」です）";
+  $("#picker").innerHTML = M().patterns.map(p=>`
+    <button class="pbtn" type="button" data-no="${p.no}" aria-pressed="${p.no===curNo}">
+      <b>${esc(p.tag)}：${esc(p.title)}</b><span>${esc(p.theme)}</span>
+    </button>`).join("");
+  document.querySelectorAll(".pbtn").forEach(b=>b.onclick=()=>{curNo=+b.dataset.no;renderAll();});
+  $("#tabProp").hidden = !pat().proposal;
+}
+
+/* ===== 練習する人に見せる画面 ===== */
+function salesRows(s){
+  const budget = ["予算", s.budget||"未登録（ヒアリングで確認）", !!s.budget];
+  if(s.rows) return s.rows.concat([budget]);
+  return [["希望エリア",s.area],["物件の種類",s.type],budget];
+}
+function renderSales(){
+  const s = pat().sales;
+  $("#p-sales").innerHTML = `
+    <div class="sales-sheet">
+      <p class="who">${esc(s.who)}</p>
+      <p class="src">きっかけ：${esc(s.src)}</p>
+      <dl style="margin:0">
+        ${salesRows(s).map(r=>`<div class="sales-row"><dt>${r[0]}</dt><dd class="${r[2]?'money':''}">${esc(r[1])}</dd></div>`).join("")}
+      </dl>
+      <p class="sales-note">分かっているのはこれだけです。ここから先は、ヒアリングで聞き出してください。</p>
+    </div>`;
+}
+
+/* ===== お客様役カード（予習用） ===== */
+function renderCard(){
+  const p = pat(), hmap = p.honneOf||{}, items = itemsOf(p);
+  $("#p-card").innerHTML = `
+    <div class="warn">この画面は練習する人に見せないでください（お客様役のスマホで表示）</div>
+    <h2>${esc(p.tag)}：${esc(p.title)}</h2>
+    <p class="lead">見るポイント：${esc(p.theme)}</p>
+    <div class="role"><div class="r1">${esc(p.actor)}</div><div class="r2">演じ方：${esc(p.personality)}</div></div>
+    <h3>お客様役のルール</h3>
+    <div class="box"><ul class="rules">${COMMON_RULES.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>
+    <h3>本音（深掘りされたら話す）</h3>
+    ${p.honne.map((h,i)=>`
+      <div class="honne">
+        <p class="ht">本音${letters[i]}：${esc(h.title)}</p>
+        <p class="why">${esc(h.why)}</p>
+        <div class="trig"><span class="trig-label">こう聞かれたら深い答えを話す</span>
+          <ul>${h.triggers.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+        <div class="ladder">
+          <div class="step s1"><div class="sl">浅く聞かれたときの答え（ここで止める）</div><div class="say">${esc(h.shallow)}</div></div>
+          <div class="arrow">▼ 深掘りされたら</div>
+          <div class="step s2"><div class="sl">深掘りされたときの答え</div><div class="say">${esc(h.deep)}</div></div>
+        </div>
+        ${h.note?`<p class="note">${esc(h.note)}</p>`:""}
+      </div>`).join("")}
+    <h3>基本情報（聞かれたら答える）</h3>
+    <div class="table-scroll"><table class="base-table">
+      ${items.map(it=>`<tr><th>${esc(it.label)}</th><td>${esc(p.base[it.id])}${hmap[it.id]!==undefined?`<span class="tag-honne">本音${letters[hmap[it.id]]}に関係</span>`:""}</td></tr>`).join("")}
+    </table></div>`;
+}
+
+/* ===== 演じながら採点 ===== */
+function calc(){
+  const p = pat(), sc = getScore(), items = itemsOf(p), N = items.length;
+  const passLine = Math.ceil(N*0.8), midLine = Math.ceil(N*0.6);
+  const baseOk = items.filter(it=>sc.base[it.id]).length;
+  const hv = sc.honne, allDeep = hv.every(v=>v===2), deepCount = hv.filter(v=>v===2).length;
+  let grade;
+  if(allDeep && baseOk===N) grade=5;
+  else if(allDeep && baseOk>=passLine) grade=4;
+  else if(deepCount*2>=hv.length && baseOk>=midLine) grade=3;
+  else if(deepCount>=1 || baseOk>=midLine) grade=2;
+  else grade=1;
+  return {N, passLine, baseOk, grade, pass:grade>=4, scored:hv.every(v=>v!==null)};
+}
+function renderScore(){
+  const p = pat(), sc = getScore(), hmap = p.honneOf||{}, items = itemsOf(p);
+  $("#p-score").innerHTML = `
+    <div class="warn">この画面は練習する人に見せないでください（お客様役のスマホで表示）</div>
+    <h2>${esc(p.tag)}：${esc(p.title)}</h2>
+    <p class="lead">この画面を見ながら田中一郎さんを演じ、聞かれた項目をその場でタップします。本音は、灰色の答えを浅く聞かれたときに、オレンジの答えを深掘りされたときに話します。</p>
+    <div class="role" style="margin-bottom:6px"><div class="r1">${esc(p.actor)}</div><div class="r2">演じ方：${esc(p.personality)}</div></div>
+
+    <h3>本音を引き出せたか</h3>
+    ${p.honne.map((h,i)=>`
+      <div class="hscore"><div class="hn">本音${letters[i]}：${esc(h.title)}</div>
+        <div class="mini"><span class="trig-label">深い答えを話すきっかけ：</span>${h.triggers.map(t=>esc(t)).join(" ／ ")}</div>
+        <div class="ladder" style="margin-bottom:12px">
+          <div class="step s1"><div class="sl">浅く聞かれたら</div><div class="say">${esc(h.shallow)}</div></div>
+          <div class="step s2" style="margin-top:6px"><div class="sl">深掘りされたら</div><div class="say">${esc(h.deep)}</div></div>
+        </div>
+        ${h.note?`<p class="note" style="margin:0 0 10px">${esc(h.note)}</p>`:""}
+        <div class="seg" data-i="${i}">
+          <button type="button" class="v2 ${sc.honne[i]===2?'on':''}" data-v="2">◎ 深掘りして引き出せた</button>
+          <button type="button" class="v1 ${sc.honne[i]===1?'on':''}" data-v="1">△ 浅い答えで止まった</button>
+          <button type="button" class="v0 ${sc.honne[i]===0?'on':''}" data-v="0">× 聞けなかった</button>
+        </div></div>`).join("")}
+
+    <h3>基本${items.length}項目（聞かれたら答えを話し、聞けた項目をタップ）</h3>
+    <div class="check-list">
+      ${items.map(it=>`<button type="button" class="chk" data-id="${it.id}" aria-pressed="${!!sc.base[it.id]}"><span class="mk">${sc.base[it.id]?"✓":""}</span><span class="txt"><span class="lbl">${esc(it.label)}${hmap[it.id]!==undefined?`<span class="tag-honne">本音${letters[hmap[it.id]]}に関係</span>`:""}</span><span class="ans">${esc(p.base[it.id])}</span></span></button>`).join("")}
+    </div>
+
+    <div id="resultBox"></div>
+
+    <h3>振り返り</h3>
+    <div style="display:grid;gap:12px">
+      <div><label class="f" for="fGood">良かった点</label><textarea id="fGood">${esc(sc.good)}</textarea></div>
+      <div><label class="f" for="fFix">直す点（1つに絞る）</label><textarea id="fFix">${esc(sc.fix)}</textarea></div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn main" id="btnCopy">Chatwork用にコピー</button>
+      <button type="button" class="btn sub" id="btnClear">採点をやり直す</button>
+    </div>
+    ${p.proposal?`<p class="note">ヒアリングが終わったら、「提案練習」のタブで提案の練習に進みます。</p>`:""}`;
+
+  document.querySelectorAll("#p-score .seg").forEach(seg=>{
+    seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ sc.honne[+seg.dataset.i]=+b.dataset.v; renderScore(); });
+  });
+  document.querySelectorAll("#p-score .chk").forEach(b=>b.onclick=()=>{ sc.base[b.dataset.id]=!sc.base[b.dataset.id]; renderScore(); });
+  $("#fGood").oninput=e=>sc.good=e.target.value;
+  $("#fFix").oninput=e=>sc.fix=e.target.value;
+  $("#btnCopy").onclick=copyResult;
+  $("#btnClear").onclick=()=>{ if(confirm("このプロフィールの採点と振り返りを消します。よろしいですか？")){ delete scores[mode+"_"+curNo]; renderScore(); renderProp(); } };
+  renderResult();
+}
+function renderResult(){
+  const r = calc();
+  if(!r.scored){
+    $("#resultBox").innerHTML = `<div class="box" style="margin-top:24px">本音をすべて ◎ △ × のどれかに付けると、判定が表示されます。（基本項目：<b>${r.baseOk}</b> / ${r.N}）</div>`;
+    return;
+  }
+  $("#resultBox").innerHTML = `
+    <div class="result ${r.pass?'pass':'fail'}">
+      <div class="verdict">${r.pass?"合格":"不合格"}</div>
+      <div class="grade">5段階評価 <em>${r.grade}</em></div>
+      <div class="detail">基本項目 <b>${r.baseOk}</b> / ${r.N}（合格は${r.passLine}以上）・本音 ◎ <b>${getScore().honne.filter(v=>v===2).length}</b> / ${pat().honne.length}（合格はすべて ◎）</div>
+    </div>`;
+}
+function copyResult(){
+  const r = calc();
+  if(!r.scored){ toast("本音の採点（◎△×）をすべて付けてください"); return; }
+  const p = pat(), sc = getScore(), mark = {2:"◎",1:"△",0:"×"};
+  const missed = itemsOf(p).filter(it=>!sc.base[it.id]).map(it=>it.label);
+  const txt = [
+    "【ヒアリング自主練習の報告】",
+    "実施日："+today(),
+    "練習した人："+roles.sales+"　お客様役："+roles.cust,
+    M().name+"・"+p.tag+"："+p.title,
+    "判定："+(r.pass?"合格":"不合格")+"（5段階評価："+r.grade+"）",
+    "本音："+p.honne.map((h,i)=>"本音"+letters[i]+mark[sc.honne[i]]).join(" "),
+    "基本項目："+r.baseOk+"/"+r.N,
+    "聞けなかった項目："+(missed.length?missed.join("、"):"なし"),
+    "",
+    "■良かった点", sc.good||"（未記入）",
+    "■直す点", sc.fix||"（未記入）"
+  ].join("\n");
+  doCopy(txt);
+}
+
+/* ===== 提案練習（工務） ===== */
+function renderProp(){
+  const p = pat();
+  if(!p.proposal){ $("#p-prop").innerHTML = ""; return; }
+  const sp = getScore().prop, keys = p.proposal.keys;
+  const total = COMMON_PROP.length + keys.length;
+  const ok = COMMON_PROP.filter((_,i)=>sp.common[i]).length + keys.filter((_,i)=>sp.keys[i]).length;
+  const btn = (grp,i,label,on)=>`<button type="button" class="chk" data-g="${grp}" data-i="${i}" aria-pressed="${!!on}"><span class="mk">${on?"✓":""}</span><span class="txt"><span class="ans">${esc(label)}</span></span></button>`;
+  $("#p-prop").innerHTML = `
+    <div class="warn">この画面は練習する人に見せないでください（お客様役のスマホで表示）</div>
+    <h2>提案練習：${esc(p.tag)} ${esc(p.title)}</h2>
+    <p class="lead">ヒアリングが終わったら、練習する人が<b>3分で提案</b>を話します。お客様役は、できていた項目をタップしてください。金額や仕様は、会社の資料で確認したものを使います。</p>
+
+    <h3>提案の基本（どのお客様にも共通）</h3>
+    <div class="check-list">${COMMON_PROP.map((c,i)=>btn("c",i,c,sp.common[i])).join("")}</div>
+
+    <h3>このお客様に入れてほしい提案</h3>
+    <div class="check-list">${keys.map((c,i)=>btn("k",i,c,sp.keys[i])).join("")}</div>
+
+    <div class="result ${ok===total?'pass':'fail'}">
+      <div class="verdict">${ok===total?"合格":"もう一歩"}</div>
+      <div class="grade">できた項目 <em>${ok}</em> / ${total}</div>
+      <div class="detail">すべてできたら合格です。</div>
+    </div>
+
+    <h3>模範の提案</h3>
+    ${sp.shown
+      ? `<div class="box"><ul class="model-list">${p.proposal.model.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>`
+      : `<div class="btn-row"><button type="button" class="btn sub" id="pShow">模範の提案を見る（提案が終わってから）</button></div>`}
+
+    <h3>振り返り</h3>
+    <div style="display:grid;gap:12px">
+      <div><label class="f" for="pGood">良かった点</label><textarea id="pGood">${esc(sp.good)}</textarea></div>
+      <div><label class="f" for="pFix">直す点（1つに絞る）</label><textarea id="pFix">${esc(sp.fix)}</textarea></div>
+    </div>
+    <div class="btn-row"><button type="button" class="btn main" id="pCopy">提案の結果をChatwork用にコピー</button></div>`;
+
+  document.querySelectorAll("#p-prop .chk").forEach(b=>b.onclick=()=>{
+    const grp = b.dataset.g==="c" ? sp.common : sp.keys; const i=+b.dataset.i; grp[i]=!grp[i]; renderProp();
+  });
+  const sh = $("#pShow"); if(sh) sh.onclick=()=>{ sp.shown=true; renderProp(); };
+  $("#pGood").oninput=e=>sp.good=e.target.value;
+  $("#pFix").oninput=e=>sp.fix=e.target.value;
+  $("#pCopy").onclick=()=>{
+    const missed = COMMON_PROP.filter((_,i)=>!sp.common[i]).concat(keys.filter((_,i)=>!sp.keys[i]));
+    doCopy([
+      "【提案練習の報告】",
+      "実施日："+today(),
+      "練習した人："+roles.sales+"　お客様役："+roles.cust,
+      "工務・"+p.tag+"："+p.title,
+      "判定："+(ok===total?"合格":"もう一歩")+"（"+ok+"/"+total+"）",
+      "できなかった項目："+(missed.length?missed.join("、"):"なし"),
+      "",
+      "■良かった点", sp.good||"（未記入）",
+      "■直す点", sp.fix||"（未記入）"
+    ].join("\n"));
+  };
+}
+
+/* ===== 深掘りドリル ===== */
+const shuffle = a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+const dState = {};
+function dInit(){
+  if(!dState[mode]){
+    dState[mode] = {order:shuffle(M().drills.map((_,i)=>i)), pos:0, dr:null, stats:{count:0, emp:0, dig:0, sum:0}};
+    newDrill();
+  }
+}
+const D = ()=>dState[mode];
+function newDrill(){ D().dr = {stage:0, emp:[false,false,false], dig:0, sum:null, done:false}; }
+function curDrill(){ const s=D(); return M().drills[s.order[s.pos % s.order.length]]; }
 function finishDrill(){
+  const dr = D().dr, st = D().stats;
   if(dr.done) return;
-  dr.done = true;
-  dStats.count++;
-  dStats.emp += dr.emp.filter(Boolean).length;
-  dStats.dig += dr.dig;
-  if(dr.sum) dStats.sum++;
+  dr.done = true; st.count++; st.emp += dr.emp.filter(Boolean).length; st.dig += dr.dig; if(dr.sum) st.sum++;
   renderDrill();
 }
 function renderDrill(){
-  const d = curDrill();
-  const n = dStats.count;
-  const statsHtml = `
-    <h3>今日の成績</h3>
-    <div class="stat-grid">
-      <div class="stat"><b>${n}</b>お題</div>
-      <div class="stat"><b>${dStats.emp}<small style="font-size:18px"> / ${n*3}</small></b>受け止め</div>
-      <div class="stat"><b>${dStats.dig}<small style="font-size:18px"> / ${n*2}</small></b>深掘り</div>
-      <div class="stat"><b>${dStats.sum}<small style="font-size:18px"> / ${n}</small></b>まとめ返し</div>
-    </div>
-    <div class="btn-row">
-      <button type="button" class="btn sub" id="dCopy">ドリル結果をChatwork用にコピー</button>
-      <button type="button" class="btn sub" id="dReset">成績をリセット</button>
-    </div>`;
-
+  const d = curDrill(), dr = D().dr, st = D().stats, n = st.count;
+  const who = mode==="eigyo" ? "営業" : "工務";
   const empBtn = i=>`<div class="tog"><button type="button" class="chk" data-emp="${i}" aria-pressed="${dr.emp[i]}"><span class="mk">${dr.emp[i]?"✓":""}</span><span class="txt"><span class="ans">受け止めの一言があった（お客様の言葉を使って共感した）</span></span></button></div>`;
   const digBtns = `<div class="seg big">
       <button type="button" class="v2" id="dDig">◎ 深掘りしてきた → 次の答えを読む</button>
       <button type="button" class="v0" id="dStop">× 深掘りがなかった → ここで終了</button></div>`;
-
   let body = "";
   if(!dr.done){
     if(dr.stage===0){
-      body = `<p class="drill-guide">お客様役は、下の一言を読み上げてください。営業役は<b>「受け止める＋掘る」</b>で返します。</p>
+      body = `<p class="drill-guide">お客様役は、下の一言を読み上げてください。練習する人は<b>「受け止める＋掘る」</b>で返します。</p>
         <div class="drill-q">${esc(d.q)}</div>${empBtn(0)}${digBtns}`;
     } else if(dr.stage===1){
       body = `<div class="drill-prev">最初の一言：${esc(d.q)}</div>
-        <p class="drill-guide">深掘りされたので、次の答えを読みます。営業役は、もう一度<b>「受け止める＋掘る」</b>で返します。</p>
+        <p class="drill-guide">深掘りされたので、次の答えを読みます。練習する人は、もう一度<b>「受け止める＋掘る」</b>で返します。</p>
         <div class="drill-q">${esc(d.r1)}</div>${empBtn(1)}${digBtns}`;
     } else {
       body = `<div class="drill-prev">ここまで：${esc(d.q)} → ${esc(d.r1)}</div>
-        <p class="drill-guide">2回掘れました。最後の答えを読みます。営業役は受け止めたうえで、<b>「ということは〜ですね」</b>とまとめ返しをします。</p>
+        <p class="drill-guide">2回掘れました。最後の答えを読みます。練習する人は受け止めたうえで、<b>「ということは〜ですね」</b>とまとめ返しをします。</p>
         <div class="drill-q">${esc(d.r2)}</div>${empBtn(2)}
         <div class="seg big">
           <button type="button" class="v2" id="dSumOk">◎ まとめ返しができた</button>
           <button type="button" class="v0" id="dSumNg">× まとめ返しができなかった</button></div>`;
     }
   } else {
-    const empN = dr.emp.filter(Boolean).length;
-    body = `<div class="result ${dr.dig===2&&dr.sum?'pass':'fail'}" style="margin-top:0">
-        <div class="verdict">${dr.dig===2&&dr.sum?"できた！":"もう一歩"}</div>
+    const empN = dr.emp.filter(Boolean).length, good = dr.dig===2 && dr.sum;
+    body = `<div class="result ${good?'pass':'fail'}" style="margin-top:0">
+        <div class="verdict">${good?"できた！":"もう一歩"}</div>
         <div class="grade">受け止め <em>${empN}</em> / 3</div>
         <div class="detail">深掘り <b>${dr.dig}</b> / 2・まとめ返し <b>${dr.sum?"◎":"×"}</b></div>
       </div>
       <h3>模範の返し（二人で読み比べましょう）</h3>
       <div class="model"><span class="mw">お客様</span><span class="say">${esc(d.q)}</span></div>
-      <div class="model sales"><span class="mw">営業（受け止める＋掘る）</span><span class="say">${esc(d.m1)}</span></div>
+      <div class="model sales"><span class="mw">${who}（受け止める＋掘る）</span><span class="say">${esc(d.m1)}</span></div>
       <div class="model"><span class="mw">お客様</span><span class="say">${esc(d.r1)}</span></div>
-      <div class="model sales"><span class="mw">営業（受け止める＋掘る）</span><span class="say">${esc(d.m2)}</span></div>
+      <div class="model sales"><span class="mw">${who}（受け止める＋掘る）</span><span class="say">${esc(d.m2)}</span></div>
       <div class="model"><span class="mw">お客様</span><span class="say">${esc(d.r2)}</span></div>
-      <div class="model sales"><span class="mw">営業（確かめる＝まとめ返し）</span><span class="say">${esc(d.sum)}</span></div>
+      <div class="model sales"><span class="mw">${who}（確かめる＝まとめ返し）</span><span class="say">${esc(d.sum)}</span></div>
       <div class="btn-row"><button type="button" class="btn main" id="dNext">次のお題へ</button></div>`;
   }
-
   $("#p-drill").innerHTML = `
-    <h2>深掘りドリル</h2>
-    <p class="lead">お客様の一言に、「受け止める → 掘る → 確かめる」で返す練習です。お客様役がスマホで出題し、営業役は画面を見ずに答えます。プロフィール（練習1〜6）とは関係なく使えます。</p>
+    <h2>深掘りドリル（${M().name}）</h2>
+    <p class="lead">お客様の一言に、「受け止める → 掘る → 確かめる」で返す練習です。お客様役がスマホで出題し、練習する人は画面を見ずに答えます。上の「練習の種類」で、営業用・工務用のお題が切り替わります（各30問）。</p>
     <div class="kata">
       <div><b>① 受け止める</b>お客様の言葉をそのまま使って、気持ちに一言で共感する（「なるほど」だけはNG）</div>
       <div><b>② 掘る</b>「具体的には？」「例えば？」「どうしてですか？」「他には？」「一番は？」</div>
       <div><b>③ 確かめる</b>「ということは、〇〇ということですね」とまとめて返す</div>
     </div>
-    <h3>お題 ${dStats.count + (dr.done?0:1)}</h3>
+    <h3>お題 ${st.count + (dr.done?0:1)}</h3>
     ${body}
-    ${statsHtml}`;
+    <h3>今日の成績</h3>
+    <div class="stat-grid">
+      <div class="stat"><b>${n}</b>お題</div>
+      <div class="stat"><b>${st.emp}<small style="font-size:18px"> / ${n*3}</small></b>受け止め</div>
+      <div class="stat"><b>${st.dig}<small style="font-size:18px"> / ${n*2}</small></b>深掘り</div>
+      <div class="stat"><b>${st.sum}<small style="font-size:18px"> / ${n}</small></b>まとめ返し</div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn sub" id="dCopy">ドリル結果をChatwork用にコピー</button>
+      <button type="button" class="btn sub" id="dReset">成績をリセット</button>
+    </div>`;
 
   document.querySelectorAll("[data-emp]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.emp; dr.emp[i]=!dr.emp[i]; renderDrill(); });
   const on = (id,fn)=>{ const el=$("#"+id); if(el) el.onclick=fn; };
@@ -1041,27 +1626,74 @@ function renderDrill(){
   on("dStop", ()=>{ dr.sum=false; finishDrill(); });
   on("dSumOk", ()=>{ dr.sum=true; finishDrill(); });
   on("dSumNg", ()=>{ dr.sum=false; finishDrill(); });
-  on("dNext", ()=>{ dPos++; if(dPos%dOrder.length===0) dOrder=shuffle(dOrder); newDrill(); renderDrill(); window.scrollTo({top:$("#p-drill").offsetTop-160}); });
-  on("dReset", ()=>{ if(confirm("今日の成績をリセットします。よろしいですか？")){ dStats.count=dStats.emp=dStats.dig=dStats.sum=0; newDrill(); renderDrill(); } });
+  on("dNext", ()=>{ const s=D(); s.pos++; if(s.pos%s.order.length===0) s.order=shuffle(s.order); newDrill(); renderDrill(); try{ window.scrollTo({top:$("#p-drill").offsetTop-160}); }catch(e){} });
+  on("dReset", ()=>{ if(confirm("今日の成績をリセットします。よろしいですか？")){ Object.assign(st,{count:0,emp:0,dig:0,sum:0}); newDrill(); renderDrill(); } });
   on("dCopy", ()=>{
-    if(!dStats.count){ toast("まだお題が終わっていません"); return; }
-    const txt = [
-      "【深掘りドリルの報告】",
+    if(!st.count){ toast("まだお題が終わっていません"); return; }
+    doCopy([
+      "【深掘りドリルの報告（"+M().name+"）】",
       "実施日："+today(),
-      "営業役："+roles.sales+"　出題（お客様役）："+roles.cust,
-      "お題数："+dStats.count,
-      "受け止め："+dStats.emp+"/"+(dStats.count*3),
-      "深掘り："+dStats.dig+"/"+(dStats.count*2),
-      "まとめ返し："+dStats.sum+"/"+dStats.count
-    ].join("\n");
-    const done=()=>toast("コピーしました。Chatworkに貼り付けてください");
-    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done)); }
-    else fallbackCopy(txt,done);
+      "練習した人："+roles.sales+"　出題（お客様役）："+roles.cust,
+      "お題数："+st.count,
+      "受け止め："+st.emp+"/"+(st.count*3),
+      "深掘り："+st.dig+"/"+(st.count*2),
+      "まとめ返し："+st.sum+"/"+st.count
+    ].join("\n"));
   });
 }
 
-function renderAll(){ renderPicker(); renderSales(); renderScore(); renderCard(); }
-renderRoles(); renderAll(); renderDrill(); drawTimer();
+/* ===== コピー ===== */
+function doCopy(txt){
+  const done=()=>toast("コピーしました。Chatworkに貼り付けてください");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+  } else fallbackCopy(txt,done);
+}
+function fallbackCopy(t,cb){
+  const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{document.execCommand("copy"); cb();}catch(e){toast("コピーできませんでした");}
+  ta.remove();
+}
+let toastT;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2800);}
+
+/* ===== タブ ===== */
+function selectTab(name){
+  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===name));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("on",x.id==="p-"+name));
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>selectTab(t.dataset.tab));
+
+/* ===== タイマー ===== */
+const PHASES=[{label:"ヒアリング 10分",sec:600},{label:"振り返り 5分",sec:300}];
+let ph=0, left=600, tick=null;
+function drawTimer(){
+  const m=Math.floor(left/60), s=left%60;
+  $("#tClock").textContent=m+":"+String(s).padStart(2,"0");
+  $("#tClock").classList.toggle("fb",ph===1);
+  $("#tPhase").textContent=left===0&&ph===1?"終了":PHASES[ph].label;
+  $("#tStart").textContent=tick?"一時停止":"スタート";
+}
+function beep(){
+  try{const c=new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.35,0.7].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0.25,c.currentTime+d);o.start(c.currentTime+d);o.stop(c.currentTime+d+0.22);});
+  }catch(e){}
+}
+$("#tStart").onclick=()=>{
+  if(tick){clearInterval(tick);tick=null;drawTimer();return;}
+  if(left===0&&ph===1)return;
+  tick=setInterval(()=>{
+    left--;
+    if(left<=0){ beep(); if(ph===0){ph=1;left=PHASES[1].sec;} else {left=0;clearInterval(tick);tick=null;} }
+    drawTimer();
+  },1000);
+  drawTimer();
+};
+$("#tReset").onclick=()=>{clearInterval(tick);tick=null;ph=0;left=PHASES[0].sec;drawTimer();};
+
+function renderAll(){ renderPicker(); renderSales(); renderScore(); renderProp(); renderCard(); }
+dInit(); renderModes(); renderRoles(); renderAll(); renderDrill(); drawTimer();
 </script>
 </body>
 </html>
