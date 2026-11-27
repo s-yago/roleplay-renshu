@@ -177,6 +177,25 @@ textarea{min-height:90px;resize:vertical}
 .role-tag{display:inline-block;background:var(--orange);color:#fff;border-radius:8px;padding:0 10px;font-size:15px;font-weight:800;margin-right:6px}
 .top{background:var(--navy-2)}
 body::before{background:var(--navy-2)}
+/* ===== 深掘りドリル ===== */
+.kata{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.kata div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.kata b{display:block;font-size:20px;color:var(--orange)}
+.drill-no{font-size:17px;color:var(--sub);font-weight:700;margin:0 0 6px}
+.drill-q{background:var(--deep-bg);border-left:8px solid var(--orange);border-radius:14px;padding:16px 20px;font-size:26px;font-weight:800;line-height:1.6}
+.drill-prev{background:var(--shallow-bg);border-radius:12px;padding:10px 16px;font-size:18px;color:var(--sub);margin-bottom:8px}
+.drill-guide{font-size:18px;margin:12px 0 8px}
+.drill-guide b{color:var(--orange)}
+.tog{margin:6px 0 12px}
+.model{background:var(--shallow-bg);border-radius:12px;padding:10px 16px;margin:8px 0}
+.model .mw{display:block;font-size:15px;font-weight:800;color:var(--sub)}
+.model.sales{background:var(--ok-bg)}
+.model.sales .mw{color:var(--ok)}
+.model .say{font-size:20px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:16px;color:var(--sub);font-weight:700}
+.stat b{display:block;font-size:32px;color:var(--orange)}
+.seg.big button{font-size:18px;padding:12px 10px}
 </style>
 </head>
 <body>
@@ -207,12 +226,15 @@ body::before{background:var(--navy-2)}
     <button class="tab" role="tab" data-tab="sales" aria-selected="true" type="button">営業役に見せる画面</button>
     <button class="tab" role="tab" data-tab="score" aria-selected="false" type="button">お客様役：演じながら採点</button>
     <button class="tab" role="tab" data-tab="card" aria-selected="false" type="button">お客様役カード（予習用）</button>
+    <button class="tab" role="tab" data-tab="drill" aria-selected="false" type="button">深掘りドリル</button>
     <button class="tab" role="tab" data-tab="howto" aria-selected="false" type="button">使い方</button>
   </div>
 
   <section class="panel on" id="p-sales"></section>
   <section class="panel" id="p-score"></section>
   <section class="panel" id="p-card"></section>
+
+  <section class="panel" id="p-drill"></section>
 
   <section class="panel howto" id="p-howto">
     <h2>使い方</h2>
@@ -241,6 +263,16 @@ body::before{background:var(--navy-2)}
       <li>お客様役は「良かった点」「直す点（1つ）」を書いて、営業役に伝えます。営業役も、お客様役をやって気づいたことを話します。
         <span class="why-txt">理由：お客様の立場に立つと、「どう聞かれたら話しやすいか」がよく分かるためです。</span></li>
       <li>「Chatwork用にコピー」を押して、自分の課のリーダーにChatworkで報告します。</li>
+    </ol>
+
+    <h3>深掘りドリル（5分）</h3>
+    <ol>
+      <li>「深掘りドリル」を開きます。お客様役がスマホで出題し、営業役は画面を見ずに答えます。
+        <span class="why-txt">理由：模範の返しを先に見てしまうと、自分の言葉で返す練習にならないためです。</span></li>
+      <li>お客様役は、お客様の一言を読み上げます。営業役は「受け止める（共感）＋掘る（深掘り）」の1セットで返します。</li>
+      <li>深掘りされたら、お客様役は次の答えを読みます。深掘りがなければ、そのお題はそこで終わりです。2回掘れたら、最後に「ということは〜ですね」とまとめ返しをしてもらいます。
+        <span class="why-txt">理由：本音は一度では出てこないので、「3回掘る」ことを体で覚えるためです。</span></li>
+      <li>終わったら模範の返しを二人で読み、自分の返しと比べます。5分で3問くらいが目安です。</li>
     </ol>
 
     <h3>合格の目安</h3>
@@ -735,9 +767,301 @@ $("#tStart").onclick=()=>{
 };
 $("#tReset").onclick=()=>{clearInterval(tick);tick=null;ph=0;left=PHASES[0].sec;drawTimer();};
 
+/* ===== 深掘りドリル ===== */
+const DRILLS = [
+ {q:"「今のアパート、冬がすごく寒いんです」",
+  m1:"「寒いのはつらいですよね。具体的には、どんなときに寒いと感じますか？」",
+  r1:"「朝起きたとき、部屋が5度くらいなんです。結露もひどくて」",
+  m2:"「5度ですか、それは布団から出たくないですね。結露で何か困っていることはありますか？」",
+  r2:"「子供の部屋の壁にカビが出てきて、子供がせきをするようになって…」",
+  sum:"「ということは、お子さんが健康に過ごせる、暖かくて結露しない家が一番大事なんですね」"},
+ {q:"「主人の実家が近くにあるんですけどね…」",
+  m1:"「ご実家がお近くなんですね。『けどね』と言われたのが気になったんですが、何かありますか？」",
+  r1:"「近いと、なにかと来られるんですよね…」",
+  m2:"「なにかと来られると、気をつかいますよね。どのくらいの頻度で来られるんですか？」",
+  r2:"「週に2〜3回。連絡なしで来ることもあって」",
+  sum:"「ということは、ご実家と近すぎず、ほどよい距離が保てる場所がいいということですね」"},
+ {q:"「予算はあんまり考えてないです」",
+  m1:"「まだこれからですよね。ちなみに、今の家賃と比べて、月々いくらくらいなら安心ですか？」",
+  r1:"「今の家賃くらいなら…7万円くらいですかね」",
+  m2:"「7万円なら、今の暮らしを変えずにいけますね。7万円までと考えるのは、何か理由がありますか？」",
+  r2:"「子供の習い事を増やしたいので、そこは削りたくないんです」",
+  sum:"「ということは、お子さんの習い事を続けられるように、月々7万円以内で考えたいということですね」"},
+ {q:"「前に見た物件、ちょっと微妙だったんですよ」",
+  m1:"「せっかく見に行かれたのに残念でしたね。どのあたりが微妙だと感じましたか？」",
+  r1:"「なんか暗くて…」",
+  m2:"「暗いと気持ちも沈みますよね。暗いというのは、日当たりですか、それとも内装の色などですか？」",
+  r2:"「リビングに日が入らなくて。妻が日中ずっと家にいるので」",
+  sum:"「ということは、奥様が日中過ごすリビングに、しっかり日が入ることが絶対条件なんですね」"},
+ {q:"「子供が来年小学校なので」",
+  m1:"「来年ご入学ですか、楽しみですね。小学校は、どこか希望はありますか？」",
+  r1:"「今の保育園のお友だちと、同じ学校に行かせたいんです」",
+  m2:"「お友だちと一緒だと安心ですよね。そう思われるのは、何かきっかけがあったんですか？」",
+  r2:"「人見知りで、慣れるのにすごく時間がかかる子なんです」",
+  sum:"「ということは、お子さんが安心して通えるように、今のお友だちと同じ校区で探したいということですね」"},
+ {q:"「親がいろいろ言ってくるんですよね」",
+  m1:"「家のことだと、ご両親も気になりますよね。例えば、どんなことを言われるんですか？」",
+  r1:"「中古なんてやめとけって」",
+  m2:"「ご心配されているんですね。ご両親は、中古のどんなところを心配されているんでしょう？」",
+  r2:"「古い家だと地震が心配だって。父は昔の地震のことをよく覚えているので」",
+  sum:"「ということは、ご両親にも安心してもらえるように、耐震性をきちんと説明できる家がいいということですね」"},
+ {q:"「仕事が忙しくて、なかなか動けなくて」",
+  m1:"「お忙しい中、ありがとうございます。今はどのくらいお忙しいんですか？」",
+  r1:"「平日は毎日、帰りが9時過ぎで」",
+  m2:"「毎日9時過ぎは大変ですね。お休みはいつ取れるんですか？」",
+  r2:"「日曜だけです。その日曜も、子供の野球でつぶれることが多くて」",
+  sum:"「ということは、限られた日曜を有効に使えるように、見学の段取りを効率よく組んだ方がいいですね」"},
+ {q:"「本当は戸建てがいいんですけど」",
+  m1:"「本当は戸建てがいいんですね。『けど』というのは、何か迷われていることがありますか？」",
+  r1:"「予算的に、マンションの方が現実的かなと思って」",
+  m2:"「そう考えるのも自然ですよね。戸建てのどんなところに、一番ひかれているんですか？」",
+  r2:"「犬を飼いたいんです。子供のころからの夢で」",
+  sum:"「ということは、犬と暮らせることが一番の目的で、戸建てはそのための手段なんですね」"},
+ {q:"「通勤がちょっと遠くて」",
+  m1:"「毎日の通勤が遠いと疲れますよね。今は片道どのくらいかかっているんですか？」",
+  r1:"「車で40分くらい。冬は1時間かかることもあります」",
+  m2:"「冬の1時間はきついですね。通勤時間が短くなったら、何をしたいですか？」",
+  r2:"「子供が起きているうちに帰って、一緒にお風呂に入りたいです」",
+  sum:"「ということは、お子さんと過ごす時間を増やすために、職場に近いことを優先したいんですね」"},
+ {q:"「まだ急いでないんです」",
+  m1:"「じっくり考えたいですよね。ちなみに、いつ頃までに住み替えられたら理想ですか？」",
+  r1:"「まあ、2〜3年のうちには…」",
+  m2:"「2〜3年のうちに、ですね。そう思われるのは、何か節目があるんですか？」",
+  r2:"「上の子が中学に上がるまでには、と妻と話していて」",
+  sum:"「ということは、上のお子さんの中学入学に間に合わせたい、という目標があるんですね」"},
+ {q:"「駅から近い方がいいんですよね」",
+  m1:"「駅が近いと便利ですよね。どなたが駅をよく使われるんですか？」",
+  r1:"「妻が金沢まで電車で通勤してるんです」",
+  m2:"「金沢まで毎日ですか、大変ですね。今は駅までどうやって行かれているんですか？」",
+  r2:"「私が毎朝車で送ってます。冬は道が混んで、私も会社に遅刻しそうになって」",
+  sum:"「ということは、奥様が一人で歩いて駅まで行けて、ご主人の朝の送迎がなくなることが大事なんですね」"},
+ {q:"「駐車場は2台は欲しいです」",
+  m1:"「富山だと2台は必要ですよね。今はどのように停められているんですか？」",
+  r1:"「アパートの駐車場が縦に並べる形で、毎朝入れ替えが面倒なんです」",
+  m2:"「毎朝の入れ替えは手間ですね。特に困るのはどんなときですか？」",
+  r2:"「雪の日ですね。朝5時に起きて、雪かきして、車を入れ替えて…」",
+  sum:"「ということは、2台を並べて停められて、雪の日の朝も楽に出られる駐車場がいいということですね」"},
+ {q:"「キッチンにはこだわりたいんです」",
+  m1:"「毎日使う場所ですもんね。どんなキッチンが理想ですか？」",
+  r1:"「対面式がいいです」",
+  m2:"「対面式がいいんですね。対面式だと、どんなことができるようになると嬉しいですか？」",
+  r2:"「料理しながら、子供の宿題を見てあげたいんです。今は壁向きで、背中越しなので」",
+  sum:"「ということは、料理をしながらお子さんの様子が見える、家族とつながれるキッチンがいいということですね」"},
+ {q:"「中古って、なんか不安なんですよね」",
+  m1:"「大きな買い物ですから、不安になりますよね。特にどんなところが不安ですか？」",
+  r1:"「見えないところが壊れてたりしないかなって」",
+  m2:"「確かに、見えない部分は気になりますよね。何かそう思うきっかけがあったんですか？」",
+  r2:"「友だちが中古を買ったら、すぐ雨もりして、修理に100万円かかったって聞いて」",
+  sum:"「ということは、買った後に思わぬ修理費がかからないように、建物の状態をしっかり確認できることが大事なんですね」"},
+ {q:"「ネットで見てるだけなんですけどね」",
+  m1:"「ネットで見ているだけでも楽しいですよね。どんな物件を見ていることが多いですか？」",
+  r1:"「一戸建てとか、たまにマンションも」",
+  m2:"「両方見られているんですね。見ていて、いいなと思うのはどんなときですか？」",
+  r2:"「広いリビングの写真を見ると、いいなあって。今はリビングが狭くて、家族4人だとぎゅうぎゅうなんです」",
+  sum:"「ということは、家族4人がゆったり過ごせる広いリビングが、一番の憧れなんですね」"},
+ {q:"「妻があまり乗り気じゃなくて」",
+  m1:"「ご夫婦で温度差があると、話を進めにくいですよね。奥様はどんなふうにおっしゃっているんですか？」",
+  r1:"「『今のままでもいいんじゃない』って」",
+  m2:"「そうなんですね。奥様が今のままでいいと思われる理由に、何か心当たりはありますか？」",
+  r2:"「たぶん、ローンが怖いんだと思います。妻の実家が昔、ローンで苦労したらしくて」",
+  sum:"「ということは、奥様に安心してもらうために、無理のない返済の計画を一緒に確認するのが大事なんですね」"},
+ {q:"「土地から探して、新築したいんです」",
+  m1:"「新築、夢がありますよね。新築で一番叶えたいことは何ですか？」",
+  r1:"「自分たちの好きな間取りにしたいんです」",
+  m2:"「好きな間取り、いいですね。具体的には、どんな間取りを思い描いていますか？」",
+  r2:"「広い土間がほしいんです。釣りが趣味で、道具を置く場所がなくて」",
+  sum:"「ということは、釣り道具を置ける広い土間がある間取りが、一番のこだわりなんですね」"},
+ {q:"「今の家賃、高いなあと思ってて」",
+  m1:"「毎月のことですもんね。今はおいくらぐらいなんですか？」",
+  r1:"「駐車場込みで8万円です」",
+  m2:"「8万円ですか。それを払い続けることに、どんなお気持ちがありますか？」",
+  r2:"「10年で960万円って計算したら、もったいなくて。そのお金で自分の家が持てるならって」",
+  sum:"「ということは、同じ支払いをするなら、資産として残る自分の家にしたいということですね」"},
+ {q:"「子供部屋は2つ必要かな」",
+  m1:"「お子さんが大きくなると必要ですよね。今は、お子さんたちはどう過ごされていますか？」",
+  r1:"「上の子と下の子が同じ部屋で、最近けんかばかりで」",
+  m2:"「毎日だと大変ですね。どんなことでけんかになるんですか？」",
+  r2:"「上の子が中学生になって、勉強に集中したいのに、下の子が騒ぐって」",
+  sum:"「ということは、上のお子さんが落ち着いて勉強できる自分の部屋を、早めに用意してあげたいんですね」"},
+ {q:"「実家の近くがいいんです」",
+  m1:"「ご実家が近いと心強いですよね。ご実家はどちらなんですか？」",
+  r1:"「妻の実家が山室です」",
+  m2:"「山室なんですね。奥様のご実家の近くがいいのは、何か理由がありますか？」",
+  r2:"「妻が来年から仕事に戻るので、子供のお迎えを義母に頼みたいんです」",
+  sum:"「ということは、奥様のお仕事復帰に向けて、お義母様に子育てを手伝ってもらえる距離がいいんですね」"},
+ {q:"「金利が上がるって聞いて心配で」",
+  m1:"「ニュースで聞くと心配になりますよね。どんなところが一番心配ですか？」",
+  r1:"「返済額が上がったら、払えなくなるんじゃないかって」",
+  m2:"「それは不安ですよね。今、毎月の家計に余裕はどのくらいありますか？」",
+  r2:"「正直、あまりないです。子供2人の教育費もこれからなので」",
+  sum:"「ということは、金利が上がっても家計が苦しくならないように、返済額に余裕を持たせたいということですね」"},
+ {q:"「ペットを飼っていて」",
+  m1:"「ご家族の一員ですよね。何を飼われているんですか？」",
+  r1:"「柴犬です。今は、実はペット可じゃないアパートで…」",
+  m2:"「そうなんですね、気をつかわれていますよね。今、困っていることはありますか？」",
+  r2:"「大家さんに見つからないか、毎日ひやひやで。鳴くとどきっとします」",
+  sum:"「ということは、ワンちゃんと気兼ねなく暮らせる家に、早く移りたいということですね」"},
+ {q:"「在宅勤務が増えたんですよ」",
+  m1:"「在宅だと、家で過ごす時間が長くなりますよね。今はどこでお仕事をされているんですか？」",
+  r1:"「リビングのテーブルです」",
+  m2:"「リビングだと集中しにくいですよね。困っていることはありますか？」",
+  r2:"「オンライン会議中に子供の声が入って、気まずくて」",
+  sum:"「ということは、ドアを閉めて仕事に集中できる、自分の書斎スペースがほしいということですね」"},
+ {q:"「マンションと戸建てで迷ってます」",
+  m1:"「どちらも良さがあって迷いますよね。それぞれ、どんなところがいいと思われていますか？」",
+  r1:"「マンションは楽そうだし、戸建ては広いし…」",
+  m2:"「どちらも魅力ですよね。ご家族で一番大事にしたいことは何ですか？」",
+  r2:"「老後のことです。年をとってから、雪かきや階段がつらくならないかが心配で」",
+  sum:"「ということは、年を重ねても楽に暮らせることが、一番大事にしたいことなんですね」"},
+ {q:"「リノベって高いんじゃないですか？」",
+  m1:"「費用は気になりますよね。どのくらいかかるイメージですか？」",
+  r1:"「1,000万円くらいかかるのかなって」",
+  m2:"「そう思われていたんですね。もしリノベするとしたら、どこを一番変えたいですか？」",
+  r2:"「お風呂とキッチンです。古いと掃除が大変で、妻がずっと言ってるので」",
+  sum:"「ということは、全部ではなく、奥様が毎日使うお風呂とキッチンをきれいにしたいということですね」"},
+ {q:"「学区が大事なんです」",
+  m1:"「お子さんのことを考えると大事ですよね。どちらの学区を考えていますか？」",
+  r1:"「できれば、今と同じ学区がいいです」",
+  m2:"「今と同じ学区がいいんですね。何か理由があるんですか？」",
+  r2:"「長女が少し学校を休みがちだったのが、今の先生のおかげで、やっと通えるようになったので」",
+  sum:"「ということは、お嬢さんが安心して通えている今の環境を変えないことが、何より大事なんですね」"},
+ {q:"「去年、子供が生まれて」",
+  m1:"「おめでとうございます！毎日にぎやかですね。生まれてから、暮らしで変わったことはありますか？」",
+  r1:"「荷物がすごく増えました」",
+  m2:"「赤ちゃんの物って多いですよね。今の家で、特に困っているのはどんなところですか？」",
+  r2:"「アパートの3階で、ベビーカーと買い物袋を持って階段を上がるのが大変で」",
+  sum:"「ということは、赤ちゃんを連れていても出入りが楽な家がいいということですね」"},
+ {q:"「前に別の不動産屋さんにも行ったんですけど」",
+  m1:"「いろいろ見て回られているんですね。そちらではどんなお話をされたんですか？」",
+  r1:"「物件はいくつか紹介されたんですけど…」",
+  m2:"「何か気になることがあったんですか？」",
+  r2:"「こっちの話をあまり聞いてくれなくて、高い物件ばかりすすめられて」",
+  sum:"「ということは、今回は希望をしっかり聞いてもらったうえで、無理のない物件を一緒に探したいということですね」"},
+ {q:"「冬の雪かきがつらくて」",
+  m1:"「富山の冬は本当に大変ですよね。今はどなたが雪かきをされているんですか？」",
+  r1:"「私です。朝6時から30分くらい」",
+  m2:"「毎朝30分は大変ですね。雪かきで一番つらいのはどんなときですか？」",
+  r2:"「去年、雪かきで腰を痛めてから、正直こわいんです。3日も仕事を休みました」",
+  sum:"「ということは、雪かきの負担が少ない家、たとえば融雪装置がある家やマンションがいいということですね」"},
+ {q:"「とりあえず資料だけもらえればいいです」",
+  m1:"「まずは資料で検討したいですよね。どんな資料があると助かりますか？」",
+  r1:"「価格とか、間取りとか…」",
+  m2:"「承知しました。資料を見て、どんなことを判断されたいですか？」",
+  r2:"「正直、自分たちがいくらまで買えるのか分からなくて。それが分からないと動けないなって」",
+  sum:"「ということは、物件の資料より先に、ご自身がいくらまで買えるのかを知りたいということですね」"}
+];
+const shuffle = a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+let dOrder = shuffle(DRILLS.map((_,i)=>i));
+let dPos = 0;
+let dr = null;
+const dStats = {count:0, emp:0, dig:0, sum:0};
+function newDrill(){ dr = {stage:0, emp:[false,false,false], dig:0, sum:null, done:false}; }
+newDrill();
+function curDrill(){ return DRILLS[dOrder[dPos % dOrder.length]]; }
+
+function finishDrill(){
+  if(dr.done) return;
+  dr.done = true;
+  dStats.count++;
+  dStats.emp += dr.emp.filter(Boolean).length;
+  dStats.dig += dr.dig;
+  if(dr.sum) dStats.sum++;
+  renderDrill();
+}
+function renderDrill(){
+  const d = curDrill();
+  const n = dStats.count;
+  const statsHtml = `
+    <h3>今日の成績</h3>
+    <div class="stat-grid">
+      <div class="stat"><b>${n}</b>お題</div>
+      <div class="stat"><b>${dStats.emp}<small style="font-size:18px"> / ${n*3}</small></b>受け止め</div>
+      <div class="stat"><b>${dStats.dig}<small style="font-size:18px"> / ${n*2}</small></b>深掘り</div>
+      <div class="stat"><b>${dStats.sum}<small style="font-size:18px"> / ${n}</small></b>まとめ返し</div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn sub" id="dCopy">ドリル結果をChatwork用にコピー</button>
+      <button type="button" class="btn sub" id="dReset">成績をリセット</button>
+    </div>`;
+
+  const empBtn = i=>`<div class="tog"><button type="button" class="chk" data-emp="${i}" aria-pressed="${dr.emp[i]}"><span class="mk">${dr.emp[i]?"✓":""}</span><span class="txt"><span class="ans">受け止めの一言があった（お客様の言葉を使って共感した）</span></span></button></div>`;
+  const digBtns = `<div class="seg big">
+      <button type="button" class="v2" id="dDig">◎ 深掘りしてきた → 次の答えを読む</button>
+      <button type="button" class="v0" id="dStop">× 深掘りがなかった → ここで終了</button></div>`;
+
+  let body = "";
+  if(!dr.done){
+    if(dr.stage===0){
+      body = `<p class="drill-guide">お客様役は、下の一言を読み上げてください。営業役は<b>「受け止める＋掘る」</b>で返します。</p>
+        <div class="drill-q">${esc(d.q)}</div>${empBtn(0)}${digBtns}`;
+    } else if(dr.stage===1){
+      body = `<div class="drill-prev">最初の一言：${esc(d.q)}</div>
+        <p class="drill-guide">深掘りされたので、次の答えを読みます。営業役は、もう一度<b>「受け止める＋掘る」</b>で返します。</p>
+        <div class="drill-q">${esc(d.r1)}</div>${empBtn(1)}${digBtns}`;
+    } else {
+      body = `<div class="drill-prev">ここまで：${esc(d.q)} → ${esc(d.r1)}</div>
+        <p class="drill-guide">2回掘れました。最後の答えを読みます。営業役は受け止めたうえで、<b>「ということは〜ですね」</b>とまとめ返しをします。</p>
+        <div class="drill-q">${esc(d.r2)}</div>${empBtn(2)}
+        <div class="seg big">
+          <button type="button" class="v2" id="dSumOk">◎ まとめ返しができた</button>
+          <button type="button" class="v0" id="dSumNg">× まとめ返しができなかった</button></div>`;
+    }
+  } else {
+    const empN = dr.emp.filter(Boolean).length;
+    body = `<div class="result ${dr.dig===2&&dr.sum?'pass':'fail'}" style="margin-top:0">
+        <div class="verdict">${dr.dig===2&&dr.sum?"できた！":"もう一歩"}</div>
+        <div class="grade">受け止め <em>${empN}</em> / 3</div>
+        <div class="detail">深掘り <b>${dr.dig}</b> / 2・まとめ返し <b>${dr.sum?"◎":"×"}</b></div>
+      </div>
+      <h3>模範の返し（二人で読み比べましょう）</h3>
+      <div class="model"><span class="mw">お客様</span><span class="say">${esc(d.q)}</span></div>
+      <div class="model sales"><span class="mw">営業（受け止める＋掘る）</span><span class="say">${esc(d.m1)}</span></div>
+      <div class="model"><span class="mw">お客様</span><span class="say">${esc(d.r1)}</span></div>
+      <div class="model sales"><span class="mw">営業（受け止める＋掘る）</span><span class="say">${esc(d.m2)}</span></div>
+      <div class="model"><span class="mw">お客様</span><span class="say">${esc(d.r2)}</span></div>
+      <div class="model sales"><span class="mw">営業（確かめる＝まとめ返し）</span><span class="say">${esc(d.sum)}</span></div>
+      <div class="btn-row"><button type="button" class="btn main" id="dNext">次のお題へ</button></div>`;
+  }
+
+  $("#p-drill").innerHTML = `
+    <h2>深掘りドリル</h2>
+    <p class="lead">お客様の一言に、「受け止める → 掘る → 確かめる」で返す練習です。お客様役がスマホで出題し、営業役は画面を見ずに答えます。プロフィール（練習1〜6）とは関係なく使えます。</p>
+    <div class="kata">
+      <div><b>① 受け止める</b>お客様の言葉をそのまま使って、気持ちに一言で共感する（「なるほど」だけはNG）</div>
+      <div><b>② 掘る</b>「具体的には？」「例えば？」「どうしてですか？」「他には？」「一番は？」</div>
+      <div><b>③ 確かめる</b>「ということは、〇〇ということですね」とまとめて返す</div>
+    </div>
+    <h3>お題 ${dStats.count + (dr.done?0:1)}</h3>
+    ${body}
+    ${statsHtml}`;
+
+  document.querySelectorAll("[data-emp]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.emp; dr.emp[i]=!dr.emp[i]; renderDrill(); });
+  const on = (id,fn)=>{ const el=$("#"+id); if(el) el.onclick=fn; };
+  on("dDig", ()=>{ dr.dig++; dr.stage++; renderDrill(); });
+  on("dStop", ()=>{ dr.sum=false; finishDrill(); });
+  on("dSumOk", ()=>{ dr.sum=true; finishDrill(); });
+  on("dSumNg", ()=>{ dr.sum=false; finishDrill(); });
+  on("dNext", ()=>{ dPos++; if(dPos%dOrder.length===0) dOrder=shuffle(dOrder); newDrill(); renderDrill(); window.scrollTo({top:$("#p-drill").offsetTop-160}); });
+  on("dReset", ()=>{ if(confirm("今日の成績をリセットします。よろしいですか？")){ dStats.count=dStats.emp=dStats.dig=dStats.sum=0; newDrill(); renderDrill(); } });
+  on("dCopy", ()=>{
+    if(!dStats.count){ toast("まだお題が終わっていません"); return; }
+    const txt = [
+      "【深掘りドリルの報告】",
+      "実施日："+today(),
+      "営業役："+roles.sales+"　出題（お客様役）："+roles.cust,
+      "お題数："+dStats.count,
+      "受け止め："+dStats.emp+"/"+(dStats.count*3),
+      "深掘り："+dStats.dig+"/"+(dStats.count*2),
+      "まとめ返し："+dStats.sum+"/"+dStats.count
+    ].join("\n");
+    const done=()=>toast("コピーしました。Chatworkに貼り付けてください");
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done)); }
+    else fallbackCopy(txt,done);
+  });
+}
+
 function renderAll(){ renderPicker(); renderSales(); renderScore(); renderCard(); }
-renderRoles(); renderAll(); drawTimer();
+renderRoles(); renderAll(); renderDrill(); drawTimer();
 </script>
 </body>
 </html>
-
