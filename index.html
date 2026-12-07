@@ -203,6 +203,13 @@ body::before{background:var(--navy-2)}
 /* 提案練習 */
 .model-list{margin:0;padding-left:1.3em}
 .model-list li{margin:6px 0;font-size:19px}
+/* ヒアリング時間 */
+.tchips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.tchip{flex:1 1 180px;text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 14px;line-height:1.4}
+.tchip b{display:block;font-size:22px}
+.tchip span{font-size:15px;color:var(--sub)}
+.tchip[aria-pressed="true"]{border-color:var(--orange);background:var(--deep-bg)}
+.tchip[aria-pressed="true"] b{color:var(--orange)}
 </style>
 </head>
 <body>
@@ -211,8 +218,8 @@ body::before{background:var(--navy-2)}
   <div class="top-in">
     <div class="brand">ヒアリング 自主練習<small>お客様役を交代しながら練習（営業・工務・業者回り）</small></div>
     <div class="timer" aria-live="polite">
-      <span class="phase" id="tPhase">ヒアリング 10分</span>
-      <span class="clock" id="tClock">10:00</span>
+      <span class="phase" id="tPhase">ヒアリング 20分</span>
+      <span class="clock" id="tClock">20:00</span>
       <button class="t-start" id="tStart" type="button">スタート</button>
       <button class="t-reset" id="tReset" type="button">リセット</button>
     </div>
@@ -228,6 +235,10 @@ body::before{background:var(--navy-2)}
     <div><label class="f" for="rSales">練習する人</label><select id="rSales"></select></div>
     <div><label class="f" for="rCust">お客様役（演じて採点する人）</label><select id="rCust"></select></div>
   </div>
+
+  <h3>ヒアリングの時間</h3>
+  <div class="tchips" id="tchips"></div>
+  <p class="note" style="margin-top:0">慣れるまでは20分で、受け止めと深掘りを落ち着いてやり切ってください。慣れてきたら15分、10分と短くしていきます。</p>
 
   <p class="picker-label" style="margin-top:16px" id="pickerLabel"></p>
   <div class="picker" id="picker"></div>
@@ -260,9 +271,11 @@ body::before{background:var(--navy-2)}
         <span class="why-txt">理由：お客様役をしたプロフィールは答えを知っているので、自分の練習には使えないためです。</span></li>
     </ol>
 
-    <h3>ヒアリング（10分）</h3>
+    <h3>ヒアリング（20分・15分・10分から選ぶ）</h3>
     <ol>
-      <li>お客様役が上部の「スタート」を押します。10分たつと音が鳴り、振り返り5分に切り替わります。</li>
+      <li>「ヒアリングの時間」を選びます。最初は20分、慣れてきたら15分、上司とのロープレ（レベル1〜6）に合格した人は10分で練習します。
+        <span class="why-txt">理由：最初から時間が短いと、焦って受け止めや深掘りを飛ばしてしまうためです。時間は延ばしても、合格の目安は変えません。</span></li>
+      <li>お客様役が上部の「スタート」を押します。時間になると音が鳴り、振り返り5分に切り替わります。</li>
       <li>お客様役は、聞かれていないことは自分から話しません。浅く聞かれたら灰色の答えまで、深掘りされたらオレンジの答えを話します。
         <span class="why-txt">理由：親切に話してしまうと、聞けていなくても会話が進み、どこが足りないのか分からなくなるためです。</span></li>
       <li>お客様役は、聞かれた項目をその場でタップし、最後に本音ごとに ◎ △ × を付けます。</li>
@@ -1937,6 +1950,7 @@ function copyResult(){
     "実施日："+today(),
     "練習した人："+roles.sales+"　お客様役："+roles.cust,
     M().name+"・"+p.tag+"："+p.title,
+    "ヒアリング時間："+hearMin+"分",
     "判定："+(r.pass?"合格":"不合格")+"（5段階評価："+r.grade+"）",
     "本音："+p.honne.map((h,i)=>"本音"+letters[i]+mark[sc.honne[i]]).join(" "),
     "基本項目："+r.baseOk+"/"+r.N,
@@ -2136,8 +2150,26 @@ function selectTab(name){
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>selectTab(t.dataset.tab));
 
 /* ===== タイマー ===== */
-const PHASES=[{label:"ヒアリング 10分",sec:600},{label:"振り返り 5分",sec:300}];
-let ph=0, left=600, tick=null;
+/* ヒアリング時間（20分・15分・10分） */
+const TIME_OPTS = [
+  {m:20, sub:"はじめの段階"},
+  {m:15, sub:"慣れてきたら"},
+  {m:10, sub:"上級（レベル6合格後）"}
+];
+let hearMin = 20;
+try{ const v = +localStorage.getItem("renshu_hearMin"); if([10,15,20].includes(v)) hearMin = v; }catch(e){}
+const PHASES=[{label:"ヒアリング "+hearMin+"分",sec:hearMin*60},{label:"振り返り 5分",sec:300}];
+let ph=0, left=hearMin*60, tick=null;
+function renderTimeChips(){
+  $("#tchips").innerHTML = TIME_OPTS.map(o=>`<button type="button" class="tchip" data-m="${o.m}" aria-pressed="${o.m===hearMin}"><b>${o.m}分</b><span>${o.sub}</span></button>`).join("");
+  document.querySelectorAll(".tchip").forEach(b=>b.onclick=()=>{
+    hearMin = +b.dataset.m;
+    try{ localStorage.setItem("renshu_hearMin", String(hearMin)); }catch(e){}
+    renderTimeChips();
+    if(tick){ toast("タイマーが動いています。次の回から"+hearMin+"分になります（リセットでもすぐ切り替わります）"); return; }
+    ph=0; PHASES[0]={label:"ヒアリング "+hearMin+"分",sec:hearMin*60}; left=PHASES[0].sec; drawTimer();
+  });
+}
 function drawTimer(){
   const m=Math.floor(left/60), s=left%60;
   $("#tClock").textContent=m+":"+String(s).padStart(2,"0");
@@ -2160,10 +2192,10 @@ $("#tStart").onclick=()=>{
   },1000);
   drawTimer();
 };
-$("#tReset").onclick=()=>{clearInterval(tick);tick=null;ph=0;left=PHASES[0].sec;drawTimer();};
+$("#tReset").onclick=()=>{clearInterval(tick);tick=null;ph=0;PHASES[0]={label:"ヒアリング "+hearMin+"分",sec:hearMin*60};left=PHASES[0].sec;drawTimer();};
 
 function renderAll(){ renderPicker(); renderSales(); renderScore(); renderProp(); renderCard(); }
-dInit(); renderModes(); renderRoles(); renderAll(); renderDrill(); drawTimer();
+dInit(); renderModes(); renderRoles(); renderTimeChips(); renderAll(); renderDrill(); drawTimer();
 </script>
 </body>
 </html>
