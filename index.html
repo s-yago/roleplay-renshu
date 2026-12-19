@@ -199,6 +199,10 @@ body::before{background:var(--navy-2)}
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .stat{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:16px;color:var(--sub);font-weight:700}
 .stat b{display:block;font-size:32px;color:var(--orange)}
+.fund-points{margin:4px 0 10px;padding-left:1.6em;font-size:18px;line-height:1.7}
+.fund-model{margin:6px 0 4px;font-size:18px}
+.fund-model summary{cursor:pointer;font-weight:800;color:var(--orange);padding:6px 0}
+.fund-model p{background:var(--deep-bg);border-left:6px solid var(--orange);border-radius:10px;padding:12px 16px;margin:6px 0 0;line-height:1.8}
 .seg.big button{font-size:18px;padding:12px 10px}
 /* 提案練習 */
 .model-list{margin:0;padding-left:1.3em}
@@ -279,6 +283,10 @@ body::before{background:var(--navy-2)}
       <li>お客様役は、聞かれていないことは自分から話しません。浅く聞かれたら灰色の答えまで、深掘りされたらオレンジの答えを話します。
         <span class="why-txt">理由：親切に話してしまうと、聞けていなくても会話が進み、どこが足りないのか分からなくなるためです。</span></li>
       <li>お客様役は、聞かれた項目をその場でタップし、最後に本音ごとに ◎ △ × を付けます。</li>
+      <li>営業の練習では、お客様役から「頭金はいくら入れたらいいか」を質問します。正しく答えられたかも ◎ △ × で付けます。
+        <span class="why-txt">理由：自己資金の決め方は、お客様から必ずと言っていいほど聞かれる質問です。金利の流れが変わった今、「全額借りた方が得」という昔の答えのままでは、お客様に損をさせてしまうためです。</span></li>
+      <li>お金のことで聞くのは「購入に使える自己資金（頭金）」だけです。貯金の総額は聞きません。
+        <span class="why-txt">理由：貯金の額を深掘りするのはお客様に失礼です。購入の計画に必要なのは、頭金として出せる金額だけだからです。</span></li>
     </ol>
 
     <h3>提案練習（工務・業者回り・2〜3分）</h3>
@@ -301,7 +309,7 @@ body::before{background:var(--navy-2)}
 
     <h3>合格の目安</h3>
     <div class="box">
-      <p style="margin:0">ヒアリングは、本音をすべて ◎ で引き出せて、基本項目の約8割以上を聞けたら合格です。提案は、すべてのチェック項目ができたら合格です。</p>
+      <p style="margin:0">ヒアリングは、本音をすべて ◎ で引き出せて、基本項目の約8割以上を聞けたら合格です。営業の練習では、自己資金の質問にも ◎ で答えられることが合格の条件です。提案は、すべてのチェック項目ができたら合格です。</p>
       <p class="note">ここでの練習は記録に残りません。</p>
     </div>
   </section>
@@ -324,7 +332,7 @@ const BASE_ITEMS = [
   {id:"support",  label:"親からの援助の有無"},
   {id:"current",  label:"今の住まい（種類・家賃・駐車場）"},
   {id:"budget",   label:"予算（総額・月々の支払い）"},
-  {id:"savings",  label:"自己資金（貯金・頭金）"},
+  {id:"savings",  label:"購入に使える自己資金（頭金）"},
   {id:"loans",    label:"他の借入（車のローン等）"},
   {id:"trigger",  label:"購入のきっかけ"},
   {id:"complaints",label:"今の住まいの不満"},
@@ -352,7 +360,7 @@ const PATTERNS = [
     support:"なし。「自分たちでやるつもりです」",
     current:"五福の2LDK賃貸アパート。家賃6.6万円＋駐車場2台で5,000円（合計7.1万円）。住んで7年",
     budget:"「3,000万円くらいまで」。月々は9万円くらいまでなら",
-    savings:"500万円くらい。頭金は200万円くらい入れたい",
+    savings:"「頭金は200万円くらい入れたいと思っています」",
     loans:"なし",
     trigger:"「子供が小学校に上がったので、そろそろかなと」",
     complaints:"「隣と上の部屋の音が気になるんです」（→本音A）",
@@ -390,7 +398,7 @@ const PATTERNS = [
     support:"なし",
     current:"富山市堀川の3LDK賃貸マンション。家賃8.0万円＋駐車場2台で8,000円（合計8.8万円）。住んで12年",
     budget:"「2,500万円くらい」。月々は今の家賃より下げたい",
-    savings:"900万円くらい。頭金は500万円くらい入れたい",
+    savings:"「頭金は500万円くらいなら出せます」",
     loans:"なし",
     trigger:"「家賃を払い続けるのがもったいないので」（→本音A）",
     complaints:"「家賃が高いのと、駐車場が離れていて不便です」",
@@ -428,7 +436,7 @@ const PATTERNS = [
     support:"なし",
     current:"新庄の3LDK賃貸アパート。家賃7.5万円＋駐車場3台で9,000円（合計8.4万円）。住んで8年",
     budget:"「4,000万円くらいは借りられると思ってます」（→本音A）",
-    savings:"「会社の口座にはそれなりに」。個人の貯金は300万円くらい",
+    savings:"「個人で出せるのは300万円くらいです」（会社のお金は使わない）",
     loans:"仕事用トラックのローン（事業用）月6万円、残り2年",
     trigger:"「仕事が軌道に乗ってきたので」",
     complaints:"「資材を置く場所がなくて困っています」（→本音B）",
@@ -466,7 +474,7 @@ const PATTERNS = [
     support:"「親から200万円くらい出すと言われています」",
     current:"総曲輪の1LDK賃貸マンション。家賃6.2万円＋駐車場1台1万円（合計7.2万円）。住んで10年",
     budget:"「2,000万円くらい」。月々は7万円くらい",
-    savings:"1,200万円くらい",
+    savings:"「1,000万円くらいは出せると思います」",
     loans:"なし",
     trigger:"「年齢的に、家賃を払い続けるのがもったいなくて」（→本音A）",
     complaints:"「特にないですが、少し狭いです」",
@@ -504,7 +512,7 @@ const PATTERNS = [
     support:"なし",
     current:"富山市藤ノ木の一戸建て賃貸（4LDK）。家賃8.5万円（駐車場込み）。住んで20年",
     budget:"「2,000万円くらい。でもこの年でローンは無理ですよね」（→本音A）",
-    savings:"1,500万円くらい。頭金をどれだけ入れるか迷っている",
+    savings:"「1,000万円くらいは出せます。でも、どれだけ入れたらいいか迷っています」",
     loans:"なし",
     trigger:"「子供が独立して、広い家がいらなくなったので」",
     complaints:"「家が広すぎて掃除が大変。冬の雪かきもつらいです」",
@@ -542,7 +550,7 @@ const PATTERNS = [
     support:"「妻の親から100万円くらい」",
     current:"堀川町の2LDK賃貸アパート。家賃6.3万円＋駐車場2台で6,000円（合計6.9万円）。住んで4年",
     budget:"「2,800万円くらい」。月々は8万円まで",
-    savings:"350万円くらい",
+    savings:"「300万円くらいは出せると思います」",
     loans:"なし",
     trigger:"「子供が生まれたので」",
     complaints:"「狭いのと、古くて寒いです」",
@@ -1757,6 +1765,20 @@ const COMMON_BASE_PROP = [
 ];
 const letters = ["A","B","C"];
 
+/* ===== お客様からの質問（自己資金）：営業のみ ===== */
+const FUND_Q = {
+  when:"自己資金（頭金）の話が出たとき、出なければヒアリングの終わりごろに、お客様役から質問します。",
+  ask:"「頭金って、いくらくらい入れたらいいんですか？ 全部ローンにした方が、住宅ローン控除で得だって聞いたこともあるんですけど…」",
+  points:[
+    "手元に「月収の3〜4か月分」を残し、それ以外を購入の自己資金に使うのが一般的と伝えた",
+    "数年前までは金利が安く、全額借りても住宅ローン控除で戻る額の方が多くて得だった、と伝えた",
+    "今は金利が上がりそうで、その得がなくなってきたので、自己資金があるなら出した方がいいと伝えた"
+  ],
+  model:"「よくご質問いただくんですが、一般的には、もしものときのために月収の3〜4か月分くらいは手元に残しておいて、それ以外を購入の自己資金に使われる方が多いです。数年前までは金利がとても安かったので、全部ローンにしても住宅ローン控除で戻ってくるお金の方が、払う利息より多くて、全額借りた方がお得だったんです。でも今は金利が上がりそうな流れで、そのお得さはなくなってきています。ですので、自己資金をお持ちなら、出していただいた方がいいと思います。」",
+  noSavings:"貯金の総額は聞かなくて大丈夫です（深掘りするのは失礼になるため）。聞くのは「購入に使える自己資金（頭金）」だけです。"
+};
+const hasFundQ = ()=>mode==="eigyo";
+
 let mode = "eigyo";
 let curNo = 1;
 const roles = {sales:STAFF[0], cust:STAFF[1]};
@@ -1771,7 +1793,7 @@ function getScore(){
   const k = mode+"_"+curNo;
   if(!scores[k]){
     const p = pat();
-    scores[k] = {base:{}, honne:p.honne.map(()=>null), good:"", fix:"",
+    scores[k] = {base:{}, honne:p.honne.map(()=>null), fund:null, good:"", fix:"",
                  prop:{common:{}, keys:{}, shown:false, good:"", fix:""}};
   }
   return scores[k];
@@ -1856,6 +1878,13 @@ function renderCard(){
         </div>
         ${h.note?`<p class="note">${esc(h.note)}</p>`:""}
       </div>`).join("")}
+    ${hasFundQ()?`
+    <h3>お客様から質問すること（自己資金）</h3>
+    <div class="honne">
+      <p class="why">${esc(FUND_Q.when)}</p>
+      <div class="ladder"><div class="step s2"><div class="sl">お客様役が聞くこと</div><div class="say">${esc(FUND_Q.ask)}</div></div></div>
+      <p class="note">${esc(FUND_Q.noSavings)}</p>
+    </div>`:""}
     <h3>基本情報（聞かれたら答える）</h3>
     <div class="table-scroll"><table class="base-table">
       ${items.map(it=>`<tr><th>${esc(it.label)}</th><td>${esc(p.base[it.id])}${hmap[it.id]!==undefined?`<span class="tag-honne">本音${letters[hmap[it.id]]}に関係</span>`:""}</td></tr>`).join("")}
@@ -1867,14 +1896,34 @@ function calc(){
   const p = pat(), sc = getScore(), items = itemsOf(p), N = items.length;
   const passLine = Math.ceil(N*0.8), midLine = Math.ceil(N*0.6);
   const baseOk = items.filter(it=>sc.base[it.id]).length;
-  const hv = sc.honne, allDeep = hv.every(v=>v===2), deepCount = hv.filter(v=>v===2).length;
+  const hv = hasFundQ() ? sc.honne.concat([sc.fund]) : sc.honne;
+  const allDeep = hv.every(v=>v===2), deepCount = hv.filter(v=>v===2).length;
   let grade;
   if(allDeep && baseOk===N) grade=5;
   else if(allDeep && baseOk>=passLine) grade=4;
   else if(deepCount*2>=hv.length && baseOk>=midLine) grade=3;
   else if(deepCount>=1 || baseOk>=midLine) grade=2;
   else grade=1;
-  return {N, passLine, baseOk, grade, pass:grade>=4, scored:hv.every(v=>v!==null)};
+  return {N, passLine, baseOk, grade, pass:grade>=4, scored:hv.every(v=>v!==null), fundOk:sc.fund===2};
+}
+function fundScoreHtml(sc){
+  return `
+    <h3>お客様からの質問（自己資金）</h3>
+    <div class="hscore fundq">
+      <div class="mini">${esc(FUND_Q.when)}</div>
+      <div class="ladder" style="margin-bottom:12px">
+        <div class="step s2"><div class="sl">お客様役が聞くこと</div><div class="say">${esc(FUND_Q.ask)}</div></div>
+      </div>
+      <div class="mini"><span class="trig-label">答えに入っていてほしいこと</span></div>
+      <ol class="fund-points">${FUND_Q.points.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>
+      <details class="fund-model"><summary>模範トークを見る（終わってから二人で読み比べ）</summary><p>${esc(FUND_Q.model)}</p></details>
+      <p class="note" style="margin:6px 0 10px">${esc(FUND_Q.noSavings)}</p>
+      <div class="seg" data-fund="1">
+        <button type="button" class="v2 ${sc.fund===2?'on':''}" data-v="2">◎ 3つとも言えた</button>
+        <button type="button" class="v1 ${sc.fund===1?'on':''}" data-v="1">△ 一部だけ言えた</button>
+        <button type="button" class="v0 ${sc.fund===0?'on':''}" data-v="0">× 答えられなかった・全額借入をすすめた</button>
+      </div>
+    </div>`;
 }
 function renderScore(){
   const p = pat(), sc = getScore(), hmap = p.honneOf||{}, items = itemsOf(p);
@@ -1899,6 +1948,8 @@ function renderScore(){
           <button type="button" class="v0 ${sc.honne[i]===0?'on':''}" data-v="0">× 聞けなかった</button>
         </div></div>`).join("")}
 
+    ${hasFundQ()?fundScoreHtml(sc):""}
+
     <h3>基本${items.length}項目（聞かれたら答えを話し、聞けた項目をタップ）</h3>
     <div class="check-list">
       ${items.map(it=>`<button type="button" class="chk" data-id="${it.id}" aria-pressed="${!!sc.base[it.id]}"><span class="mk">${sc.base[it.id]?"✓":""}</span><span class="txt"><span class="lbl">${esc(it.label)}${hmap[it.id]!==undefined?`<span class="tag-honne">本音${letters[hmap[it.id]]}に関係</span>`:""}</span><span class="ans">${esc(p.base[it.id])}</span></span></button>`).join("")}
@@ -1917,8 +1968,11 @@ function renderScore(){
     </div>
     ${p.proposal?`<p class="note">ヒアリングが終わったら、「提案練習」のタブで提案の練習に進みます。</p>`:""}`;
 
-  document.querySelectorAll("#p-score .seg").forEach(seg=>{
+  document.querySelectorAll("#p-score .seg[data-i]").forEach(seg=>{
     seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ sc.honne[+seg.dataset.i]=+b.dataset.v; renderScore(); });
+  });
+  document.querySelectorAll("#p-score .seg[data-fund]").forEach(seg=>{
+    seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ sc.fund=+b.dataset.v; renderScore(); });
   });
   document.querySelectorAll("#p-score .chk").forEach(b=>b.onclick=()=>{ sc.base[b.dataset.id]=!sc.base[b.dataset.id]; renderScore(); });
   $("#fGood").oninput=e=>sc.good=e.target.value;
@@ -1930,19 +1984,19 @@ function renderScore(){
 function renderResult(){
   const r = calc();
   if(!r.scored){
-    $("#resultBox").innerHTML = `<div class="box" style="margin-top:24px">本音をすべて ◎ △ × のどれかに付けると、判定が表示されます。（基本項目：<b>${r.baseOk}</b> / ${r.N}）</div>`;
+    $("#resultBox").innerHTML = `<div class="box" style="margin-top:24px">本音${hasFundQ()?"と、お客様からの質問":""}をすべて ◎ △ × のどれかに付けると、判定が表示されます。（基本項目：<b>${r.baseOk}</b> / ${r.N}）</div>`;
     return;
   }
   $("#resultBox").innerHTML = `
     <div class="result ${r.pass?'pass':'fail'}">
       <div class="verdict">${r.pass?"合格":"不合格"}</div>
       <div class="grade">5段階評価 <em>${r.grade}</em></div>
-      <div class="detail">基本項目 <b>${r.baseOk}</b> / ${r.N}（合格は${r.passLine}以上）・本音 ◎ <b>${getScore().honne.filter(v=>v===2).length}</b> / ${pat().honne.length}（合格はすべて ◎）</div>
+      <div class="detail">基本項目 <b>${r.baseOk}</b> / ${r.N}（合格は${r.passLine}以上）・本音 ◎ <b>${getScore().honne.filter(v=>v===2).length}</b> / ${pat().honne.length}（合格はすべて ◎）${hasFundQ()?`・自己資金の質問 <b>${{2:"◎",1:"△",0:"×"}[getScore().fund]}</b>（合格は ◎）`:""}</div>
     </div>`;
 }
 function copyResult(){
   const r = calc();
-  if(!r.scored){ toast("本音の採点（◎△×）をすべて付けてください"); return; }
+  if(!r.scored){ toast(hasFundQ()?"本音と自己資金の質問の採点（◎△×）をすべて付けてください":"本音の採点（◎△×）をすべて付けてください"); return; }
   const p = pat(), sc = getScore(), mark = {2:"◎",1:"△",0:"×"};
   const missed = itemsOf(p).filter(it=>!sc.base[it.id]).map(it=>it.label);
   const txt = [
@@ -1953,6 +2007,7 @@ function copyResult(){
     "ヒアリング時間："+hearMin+"分",
     "判定："+(r.pass?"合格":"不合格")+"（5段階評価："+r.grade+"）",
     "本音："+p.honne.map((h,i)=>"本音"+letters[i]+mark[sc.honne[i]]).join(" "),
+    ...(hasFundQ()?["自己資金の質問への答え："+mark[sc.fund]]:[]),
     "基本項目："+r.baseOk+"/"+r.N,
     "聞けなかった項目："+(missed.length?missed.join("、"):"なし"),
     "",
